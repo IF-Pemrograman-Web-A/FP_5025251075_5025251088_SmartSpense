@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -6,20 +7,28 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('transaction_media', function (Blueprint $table) {
             $table->id();
+
+            $table->foreignId('transaction_id')
+                ->constrained('transactions')
+                ->cascadeOnDelete();
+
+            $table->foreignId('media_id')
+                ->constrained('media')
+                ->cascadeOnDelete();
+
             $table->timestamps();
+
+            $table->unique([
+                'transaction_id',
+                'media_id'
+            ]);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('transaction_media');
