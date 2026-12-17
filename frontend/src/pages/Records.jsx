@@ -1,0 +1,345 @@
+import { useEffect, useState } from "react";
+import api from "../services/api";
+import { formatDate, formatRupiah, validateReceiptFile } from "../utils/format";
+import { queueOfflineTransaction } from "../services/offlineDb";
+import ConfirmModal from "../components/ConfirmModal";
+
+export default function Records({ showToast }) {
+  const [records, setRecords] = useState([]);
+  const [wallets, setWallets] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [editingId, setEditingId] = useState(null);
+  const [receiptFile, setReceiptFile] = useState(null);
+
+  const [filters, setFilters] = useState({
+    wallet_id: "",
+    type: "",
+    start_date: "",
+    end_date: "",
+    search: "",
+  });
+
+  const [form, setForm] = useState({
+    type: "expense",
+    amount: "",
+    wallet_id: "",
+    category_id: "",
+    transaction_date: new Date().toISOString().slice(0, 10),
+    description: "",
+  });
+
+  const fetchMeta = async () => {
+    try {
+      const [wRes, cRes] = await Promise.all([api.get("/wallets"), api.get("/categories")]);
+      setWallets(wRes.data.data || wRes.data || []);
+      setCategories(cRes.data.data || cRes.data || []);
+    } catch {
+      /* ditangani saat offline */
+    }
+  };
+
+  const fetchRecords = async () => {
+    setLoading(true);
+    try {
+      const params = Object.fromEntries(
+        Object.entries(filters).filter(([, v]) => v !== "")
+      );
+      const res = await api.get("/transactions", { params });
+      setRecords(res.data.data || res.data || []);
+    } catch {
+      showToast("Gagal memuat transaksi.", "error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchMeta();
+  }, []);
+
+  useEffect(() => {
+    fetchRecords();
+  }, [filters.wallet_id, filters.type, filters.start_date, filters.end_date]);
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return setReceiptFile(null);
+    const err = validateReceiptFile(file);
+    if (err) {
+      showToast(err, "error");
+      e.target.value = "";
+      return;
+    }
+    setReceiptFile(file);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const payload = {
+      ...form,
+      amount: Number(form.amount),
+      wallet_id: Number(form.wallet_id),
+      category_id: Number(form.category_id),
+      transaction_date: `${form.transaction_date} 12:00:00`,
+    };
+
+    // Nilai penuh A1: jika offline, simpan di IndexedDB
+    if (!navigator.onLine) {
+      await queueOfflineTransaction(payload);
+      showToast("Offline: Transaksi disimpan ke IndexedDB untuk disinkronkan.", "success");
+      setForm({ ...form, amount: "", description: "" });
+      return;
+    }
+
+    try {
+      let txId = editingId;
+      if (editingId) {
+        await api.put(`/transactions/${editingId}`, payload);
+        showToast("Transaksi diperbarui.", "success");
+      } else {
+        const res = await api.post("/transactions", payload);
+        txId = res.data.data?.id || res.data.id;
+        showToast("Transaksi berhasil dicatat.", "success");
+      }
+
+      if (receiptFile && txId) {
+        const fd = new FormData();
+        fd.append("file", receiptFile);
+        fd.append("transaction_id", txId);
+        await api.post("/media", fd, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+      }
+
+      setEditingId(null);
+      setReceiptFile(null);
+      setForm({ ...form, amount: "", description: "" });
+      fetchRecords();
+    } catch (err) {
+      showToast(err.response?.data?.message || "Gagal menyimpan transaksi.", "error");
+    }
+  };
+
+  const confirmDelete = async () => {
+    try {
+      await api.delete(`/transactions/${deleteTarget.id}`);
+      showToast("Transaksi dihapus.", "success");
+      setDeleteTarget(null);
+      fetchRecords();
+    } catch {
+      showToast("Gagal menghapus transaksi.", "error");
+    }
+  };
+
+  const filteredCategories = categories.filter((c) => c.type === form.type);
+  const visibleRecords = records.filter((r) =>
+    (r.description || "").toLowerCase().includes(filters.search.toLowerCase())
+  );
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold">Catatan Transaksi (Records)</h1>
+
+      {/* Form Tambah/Edit Transaksi */}
+      <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-800 rounded-xl p-5 shadow space-y-4">
+        <h2 className="font-bold text-lg">{editingId ? "Edit Transaksi" : "Tambah Transaksi"}</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div>
+            <label htmlFor="tx-type" className="block text-xs font-medium mb-1">Jenis</label>
+            <select
+              id="tx-type"
+              value={form.type}
+              onChange={(e) => setForm({ ...form, type: e.target.value, category_id: "" })}
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm"
+            >
+              <option value="expense">Pengeluaran (Expense)</option>
+              <option value="income">Pemasukan (Income)</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="tx-amount" className="block text-xs font-medium mb-1">Nominal (IDR)</label>
+            <input
+              id="tx-amount"
+              type="number"
+              min="1"
+              required
+              value={form.amount}
+              onChange={(e) => setForm({ ...form, amount: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label htmlFor="tx-wallet" className="block text-xs font-medium mb-1">Dompet</label>
+            <select
+              id="tx-wallet"
+              required
+              value={form.wallet_id}
+              onChange={(e) => setForm({ ...form, wallet_id: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm"
+            >
+              <option value="">Pilih dompet...</option>
+              {wallets.map((w) => (
+                <option key={w.id} value={w.id}>{w.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="tx-category" className="block text-xs font-medium mb-1">Kategori</label>
+            <select
+              id="tx-category"
+              required
+              value={form.category_id}
+              onChange={(e) => setForm({ ...form, category_id: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm"
+            >
+              <option value="">Pilih kategori...</option>
+              {filteredCategories.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="tx-date" className="block text-xs font-medium mb-1">Tanggal</label>
+            <input
+              id="tx-date"
+              type="date"
+              required
+              value={form.transaction_date}
+              onChange={(e) => setForm({ ...form, transaction_date: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label htmlFor="tx-receipt" className="block text-xs font-medium mb-1">Foto Struk (Opsional, maks 5MB)</label>
+            <input
+              id="tx-receipt"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleFileChange}
+              className="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:text-emerald-700"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="tx-desc" className="block text-xs font-medium mb-1">Keterangan</label>
+          <input
+            id="tx-desc"
+            value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+            placeholder="Contoh: Makan siang di kantin"
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm"
+          />
+        </div>
+
+        <button type="submit" className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-lg text-sm font-semibold">
+          {editingId ? "Simpan Perubahan" : "Catat Transaksi"}
+        </button>
+      </form>
+
+      {/* Filter per Dompet, Jenis, Rentang Tanggal & Search */}
+      <section aria-label="Filter transaksi" className="bg-white dark:bg-slate-800 rounded-xl p-4 shadow grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <input
+          type="search"
+          aria-label="Cari keterangan"
+          placeholder="Cari keterangan..."
+          value={filters.search}
+          onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+          className="rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm"
+        />
+        <select
+          aria-label="Filter dompet"
+          value={filters.wallet_id}
+          onChange={(e) => setFilters({ ...filters, wallet_id: e.target.value })}
+          className="rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm"
+        >
+          <option value="">Semua Dompet</option>
+          {wallets.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+        </select>
+        <select
+          aria-label="Filter jenis transaksi"
+          value={filters.type}
+          onChange={(e) => setFilters({ ...filters, type: e.target.value })}
+          className="rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm"
+        >
+          <option value="">Semua Jenis</option>
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+        <input
+          type="date"
+          aria-label="Tanggal mulai"
+          value={filters.start_date}
+          onChange={(e) => setFilters({ ...filters, start_date: e.target.value })}
+          className="rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm"
+        />
+        <input
+          type="date"
+          aria-label="Tanggal akhir"
+          value={filters.end_date}
+          onChange={(e) => setFilters({ ...filters, end_date: e.target.value })}
+          className="rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm"
+        />
+      </section>
+
+      {/* Daftar Transaksi */}
+      {loading ? (
+        <p className="text-sm text-slate-500">Memuat riwayat transaksi...</p>
+      ) : visibleRecords.length === 0 ? (
+        <p className="text-sm text-slate-500">Belum ada transaksi yang sesuai filter.</p>
+      ) : (
+        <div className="space-y-2">
+          {visibleRecords.map((tx) => (
+            <article key={tx.id} className="bg-white dark:bg-slate-800 rounded-xl p-4 shadow flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <p className="font-semibold">{tx.description || tx.category?.name || "Transaksi"}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {formatDate(tx.transaction_date)} • {tx.wallet?.name || `Wallet #${tx.wallet_id}`} • {tx.category?.name || tx.type}
+                </p>
+              </div>
+              <div className="flex items-center gap-4">
+                <span className={`font-bold ${tx.type === "income" ? "text-emerald-600" : "text-red-500"}`}>
+                  {tx.type === "income" ? "+" : "-"}{formatRupiah(tx.amount)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingId(tx.id);
+                    setForm({
+                      type: tx.type,
+                      amount: tx.amount,
+                      wallet_id: tx.wallet_id,
+                      category_id: tx.category_id || "",
+                      transaction_date: (tx.transaction_date || "").slice(0, 10),
+                      description: tx.description || "",
+                    });
+                  }}
+                  className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteTarget(tx)}
+                  className="text-xs text-red-600 dark:text-red-400 hover:underline"
+                >
+                  Hapus
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      <ConfirmModal
+        open={!!deleteTarget}
+        title="Hapus Transaksi"
+        message="Saldo dompet akan disesuaikan ulang. Yakin hapus transaksi ini?"
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
+    </div>
+  );
+}
