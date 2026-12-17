@@ -1,0 +1,74 @@
+import { createContext, useContext, useEffect, useState } from "react";
+import api from "../services/api";
+
+const AuthContext = createContext();
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [hasWallet, setHasWallet] = useState(true);
+  const [loading, setLoading] = useState(true);
+
+  const checkSession = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+    try {
+      const [userRes, walletRes] = await Promise.all([
+        api.get("/user"),
+        api.get("/wallets"),
+      ]);
+      setUser(userRes.data.data || userRes.data);
+      const wallets = walletRes.data.data || walletRes.data || [];
+      setHasWallet(wallets.length > 0);
+    } catch {
+      localStorage.removeItem("token");
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    checkSession();
+  }, []);
+
+  const login = async (email, password) => {
+    const res = await api.post("/login", { email, password });
+    const token = res.data.token || res.data.data?.token;
+    localStorage.setItem("token", token);
+    await checkSession();
+  };
+
+  const register = async (name, email, password, password_confirmation) => {
+    const res = await api.post("/register", {
+      name,
+      email,
+      password,
+      password_confirmation,
+    });
+    const token = res.data.token || res.data.data?.token;
+    localStorage.setItem("token", token);
+    await checkSession();
+  };
+
+  const logout = async () => {
+    try {
+      await api.post("/logout");
+    } finally {
+      localStorage.removeItem("token");
+      setUser(null);
+    }
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{ user, hasWallet, setHasWallet, loading, login, register, logout }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export const useAuth = () => useContext(AuthContext);
