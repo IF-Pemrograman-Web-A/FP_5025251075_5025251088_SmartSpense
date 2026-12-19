@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Support\ApiResponse;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\WalletController;
 
 Route::prefix('v1')->group(function () {
 
@@ -17,7 +18,7 @@ Route::prefix('v1')->group(function () {
     // Public Authentication Routes
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
-        
+
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 
@@ -29,6 +30,27 @@ Route::prefix('v1')->group(function () {
        Route::put('/user/profile', [AuthController::class, 'updateProfile']);
        Route::put('/user/password', [AuthController::class, 'changePassword']);
        Route::delete('/user', [AuthController::class, 'deleteAccount']);
+
+       Route::prefix('wallets')->group(function () {
+            Route::get('/', [WalletController::class, 'index']);
+            Route::post('/', [WalletController::class, 'store']);
+
+            Route::get('/{id}', [WalletController::class, 'show']);
+            Route::put('/{id}', [WalletController::class, 'update']);
+            Route::delete('/{id}', [WalletController::class, 'destroy']);
+
+            Route::get('/{id}/transactions', [
+                WalletController::class,
+                'transactions',
+            ]);
+
+            Route::get('/{id}/balance-history', [
+                WalletController::class,
+                 'balanceHistory',
+            ]);
+        });
+
+
     });
 
 });
