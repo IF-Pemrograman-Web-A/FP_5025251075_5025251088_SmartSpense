@@ -19,6 +19,11 @@ class MediaController extends Controller
     {
         $filters = $request->validate([
             'transaction_id' => ['sometimes', 'integer', 'min:1'],
+            'wallet_id' => ['sometimes', 'integer'],
+            'category_id' => ['sometimes', 'integer'],
+            'type' => ['sometimes', 'in:income,expense'],
+            'start_date' => ['sometimes', 'date'],
+            'end_date' => ['sometimes', 'date'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ]);
 

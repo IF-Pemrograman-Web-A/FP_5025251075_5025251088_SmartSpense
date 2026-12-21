@@ -61,6 +61,10 @@ export default function Records({ showToast }) {
     }
   };
 
+  const [defaultWallet, setDefaultWallet] = useState("");
+  useEffect(() => { api.get("/settings").then((r) => setDefaultWallet(r.data.data?.default_wallet_id || "")).catch(() => {}); }, []);
+  useEffect(() => { if (defaultWallet && !form.wallet_id) setForm((f) => ({ ...f, wallet_id: defaultWallet })); }, [defaultWallet, form.wallet_id]);
+
   useEffect(() => {
     fetchMeta();
   }, []);

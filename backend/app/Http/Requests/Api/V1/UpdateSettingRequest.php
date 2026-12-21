@@ -12,6 +12,7 @@ class UpdateSettingRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
+            'default_wallet_id' => ['sometimes', 'nullable', 'integer', \Illuminate\Validation\Rule::exists('wallets', 'id')->where('user_id', $this->user()->id)],
             'currency' => ['sometimes', 'string', 'size:3'],
             'timezone' => ['sometimes', 'timezone:all'],
             'date_format' => ['sometimes', 'string', 'in:DD/MM/YYYY,MM/DD/YYYY,YYYY-MM-DD'],

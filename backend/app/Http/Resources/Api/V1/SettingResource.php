@@ -12,6 +12,7 @@ class SettingResource extends JsonResource
         return [
             'id' => $this->id,
             'user_id' => $this->user_id,
+            'default_wallet_id' => $this->default_wallet_id,
             'currency' => $this->currency,
             'timezone' => $this->timezone,
             'date_format' => $this->date_format,

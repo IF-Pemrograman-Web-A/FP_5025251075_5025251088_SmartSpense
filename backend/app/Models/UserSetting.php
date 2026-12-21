@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class UserSetting extends Model
 {
     protected $fillable = [
+        'default_wallet_id',
         'user_id',
         'currency',
         'timezone',

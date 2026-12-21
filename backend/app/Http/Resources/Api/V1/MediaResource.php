@@ -14,6 +14,9 @@ class MediaResource extends JsonResource
             : [];
 
         return [
+            'transaction' => $this->relationLoaded('transactions') && ($t = $this->transactions->first())
+                ? ['amount' => $t->amount, 'type' => $t->type, 'description' => $t->description, 'wallet' => $t->wallet?->name, 'category' => $t->category?->name]
+                : null,
             'id' => $this->id,
             'user_id' => $this->user_id,
             'transaction_id' => $transactionIds[0] ?? null,

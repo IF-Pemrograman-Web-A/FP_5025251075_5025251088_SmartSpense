@@ -15,6 +15,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        \Illuminate\Auth\Notifications\ResetPassword::createUrlUsing(fn ($user, string $token) => env('FRONTEND_URL', 'http://localhost:5173').'/reset-password?token='.$token.'&email='.urlencode($user->email));
         ResetPassword::createUrlUsing(function (User $user, string $token) {
             return rtrim(config('app.frontend_url'), '/') .
                 '/reset-password?' .

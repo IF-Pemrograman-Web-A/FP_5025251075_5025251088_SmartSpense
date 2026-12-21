@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Api\V1;
 
-use App\Http\Requests\ApiFormRequest;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 
 class UpdateRecurringTransactionRequest extends ApiFormRequest
 {

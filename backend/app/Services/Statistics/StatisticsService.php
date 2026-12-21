@@ -712,25 +712,25 @@ class StatisticsService
             ->when(
                 isset($filters['wallet_id']),
                 fn (Builder $query) => $query->where(
-                    'wallet_id',
+                    'transactions.wallet_id',
                     $filters['wallet_id']
                 )
             )
             ->when(
                 isset($filters['category_id']),
                 fn (Builder $query) => $query->where(
-                    'category_id',
+                    'transactions.category_id',
                     $filters['category_id']
                 )
             )
             ->when(
                 isset($filters['type']),
                 fn (Builder $query) => $query->where(
-                    'type',
+                    'transactions.type',
                     $filters['type']
                 )
             )
-            ->whereBetween('transaction_date', [
+            ->whereBetween('transactions.transaction_date', [
                 $start->copy()->startOfDay(),
                 $end->copy()->endOfDay(),
             ]);

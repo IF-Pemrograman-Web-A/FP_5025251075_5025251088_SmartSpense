@@ -143,6 +143,7 @@ export default function Login({ showToast }) {
             {submitting ? "Memproses..." : isRegister ? "Daftar" : "Masuk"}
           </button>
         </form>
+        <a href="/forgot-password" className="block text-center text-sm underline my-2">Lupa password?</a>
 
         <button
           type="button"

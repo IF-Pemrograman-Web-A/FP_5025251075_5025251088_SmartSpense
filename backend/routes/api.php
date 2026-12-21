@@ -92,6 +92,17 @@ Route::prefix('v1')->group(function () {
             Route::get('/recent-transactions', [DashboardController::class, 'recentTransactions']);
         });
 
+        Route::prefix('statistics')->group(function () {
+            Route::get('/balance-trend', [\App\Http\Controllers\Api\V1\StatisticsController::class, 'balanceTrend']);
+            Route::get('/spending', [\App\Http\Controllers\Api\V1\StatisticsController::class, 'spending']);
+            Route::get('/income', [\App\Http\Controllers\Api\V1\StatisticsController::class, 'income']);
+            Route::get('/cash-flow', [\App\Http\Controllers\Api\V1\StatisticsController::class, 'cashFlow']);
+            Route::get('/category-breakdown', [\App\Http\Controllers\Api\V1\StatisticsController::class, 'categoryBreakdown']);
+            Route::get('/monthly', [\App\Http\Controllers\Api\V1\StatisticsController::class, 'monthly']);
+            Route::get('/yearly', [\App\Http\Controllers\Api\V1\StatisticsController::class, 'yearly']);
+            Route::get('/compare', [\App\Http\Controllers\Api\V1\StatisticsController::class, 'compare']);
+        });
+
         Route::prefix('media')->group(function () {
             Route::get('/', [MediaController::class, 'index']);
             Route::post('/', [MediaController::class, 'store']);

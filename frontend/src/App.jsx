@@ -10,10 +10,17 @@ import Wallets from "./pages/Wallets";
 import Records from "./pages/Records";
 import Categories from "./pages/Categories";
 import MediaGallery from "./pages/MediaGallery";
+import { Statistics, Budgets, Recurring, Settings, applyTheme } from "./pages/Extra";
+import Reset from "./pages/Reset";
+import api from "./services/api";
 import { syncOfflineTransactions } from "./services/offlineDb";
 
 function AppRoutes({ showToast }) {
   const { user, hasWallet, loading } = useAuth();
+
+  useEffect(() => {
+    if (user) api.get("/settings").then((r) => applyTheme(r.data.data?.theme)).catch(() => {});
+  }, [user]);
 
   if (loading) {
     return <div className="min-h-screen flex items-center justify-center">Memuat aplikasi...</div>;
@@ -21,6 +28,8 @@ function AppRoutes({ showToast }) {
 
   return (
     <Routes>
+      <Route path="/forgot-password" element={<Reset showToast={showToast} />} />
+      <Route path="/reset-password" element={<Reset showToast={showToast} />} />
       <Route path="/login" element={!user ? <Login showToast={showToast} /> : <Navigate to="/" />} />
       <Route
         path="/onboarding"
@@ -35,6 +44,10 @@ function AppRoutes({ showToast }) {
         <Route path="/wallets" element={<Wallets showToast={showToast} />} />
         <Route path="/records" element={<Records showToast={showToast} />} />
         <Route path="/categories" element={<Categories showToast={showToast} />} />
+        <Route path="/statistics" element={<Statistics showToast={showToast} />} />
+        <Route path="/budgets" element={<Budgets showToast={showToast} />} />
+        <Route path="/recurring" element={<Recurring showToast={showToast} />} />
+        <Route path="/settings" element={<Settings showToast={showToast} />} />
         <Route path="/media" element={<MediaGallery showToast={showToast} />} />
       </Route>
     </Routes>
@@ -57,6 +70,7 @@ export default function App() {
       }
     };
     window.addEventListener("online", handleOnline);
+    if (navigator.onLine) handleOnline();
     return () => window.removeEventListener("online", handleOnline);
   }, []);
 

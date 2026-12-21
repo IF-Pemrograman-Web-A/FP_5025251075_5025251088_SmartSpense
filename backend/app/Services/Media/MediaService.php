@@ -16,7 +16,14 @@ class MediaService
     {
         return Media::query()
             ->where('user_id', $userId)
-            ->with('transactions:id')
+            ->with(['transactions.wallet', 'transactions.category'])
+            ->when(array_intersect_key($filters, array_flip(['wallet_id', 'category_id', 'type', 'start_date', 'end_date'])), fn (Builder $query, $f) => $query->whereHas('transactions', function (Builder $q) use ($f) {
+                foreach (['wallet_id', 'category_id', 'type'] as $k) {
+                    if (isset($f[$k])) $q->where("transactions.$k", $f[$k]);
+                }
+                if (isset($f['start_date'])) $q->whereDate('transaction_date', '>=', $f['start_date']);
+                if (isset($f['end_date'])) $q->whereDate('transaction_date', '<=', $f['end_date']);
+            }))
             ->when(
                 isset($filters['transaction_id']),
                 fn (Builder $query) => $query->whereHas(
