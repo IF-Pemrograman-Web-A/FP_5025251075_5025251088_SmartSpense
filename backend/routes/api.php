@@ -11,6 +11,8 @@ use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\MediaController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\BudgetController;
+use App\Http\Controllers\Api\V1\RecurringTransactionController;
 
 Route::prefix('v1')->group(function () {
 
@@ -100,6 +102,25 @@ Route::prefix('v1')->group(function () {
             Route::get('/', [SettingController::class, 'show']);
             Route::put('/', [SettingController::class, 'update']);
             Route::post('/reset', [SettingController::class, 'reset']);
+        });
+
+        Route::prefix('recurring-transactions')->group(function () {
+            Route::get('/', [RecurringTransactionController::class, 'index']);
+            Route::post('/', [RecurringTransactionController::class, 'store']);
+            Route::get('/{id}', [RecurringTransactionController::class, 'show']);
+            Route::put('/{id}', [RecurringTransactionController::class, 'update']);
+            Route::delete('/{id}', [RecurringTransactionController::class, 'destroy']);
+            Route::patch('/{id}/toggle', [RecurringTransactionController::class, 'toggle']);
+        });
+
+        Route::prefix('budgets')->group(function () {
+            Route::get('/', [BudgetController::class, 'index']);
+            Route::post('/', [BudgetController::class, 'store']);
+            Route::get('/summary', [BudgetController::class, 'summary']);
+            Route::get('/{id}', [BudgetController::class, 'show']);
+            Route::put('/{id}', [BudgetController::class, 'update']);
+            Route::delete('/{id}', [BudgetController::class, 'destroy']);
+            Route::get('/{id}/progress', [BudgetController::class, 'progress']);
         });
 
         Route::prefix('notifications')->group(function () {
