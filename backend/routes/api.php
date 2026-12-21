@@ -7,6 +7,9 @@ use App\Http\Controllers\Api\V1\WalletController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\TransactionController;
 use App\Http\Controllers\Api\V1\TransferController;
+use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\StatisticsController;
+
 
 Route::prefix('v1')->group(function () {
 
@@ -79,7 +82,22 @@ Route::prefix('v1')->group(function () {
             Route::delete('/{id}', [TransferController::class, 'destroy']);
         });
 
+        Route::prefix('dashboard')->group(function () {
+            Route::get('/summary', [DashboardController::class, 'summary']);
+            Route::get('/wallets', [DashboardController::class, 'wallets']);
+            Route::get('/expense-breakdown', [DashboardController::class, 'expenseBreakdown']);
+            Route::get('/income-expense', [DashboardController::class, 'incomeExpense']);
+            Route::get('/recent-transactions', [DashboardController::class, 'recentTransactions']);
+            Route::get('/financial-overview', [DashboardController::class, 'financialOverview']);
+        });
 
+        Route::prefix('statistics')->group(function () {
+            Route::get('/overview', [StatisticsController::class, 'overview']);
+            Route::get('/income-expense', [StatisticsController::class, 'incomeExpense']);
+            Route::get('/categories', [StatisticsController::class, 'categories']);
+            Route::get('/wallets', [StatisticsController::class, 'wallets']);
+            Route::get('/comparison', [StatisticsController::class, 'comparison']);
+        });
     });
 
 });
