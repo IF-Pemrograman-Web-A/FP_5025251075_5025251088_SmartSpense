@@ -11,8 +11,8 @@ export default function MediaGallery({ showToast }) {
   const fetchMedia = async () => {
     setLoading(true);
     try {
-      const res = await api.get("/media");
-      setItems(res.data.data || res.data || []);
+      const res = await api.get("/media", { params: { per_page: 100 } });
+      setItems(res.data.data?.items || res.data.data || []);
     } catch {
       showToast("Gagal memuat galeri struk.", "error");
     } finally {
