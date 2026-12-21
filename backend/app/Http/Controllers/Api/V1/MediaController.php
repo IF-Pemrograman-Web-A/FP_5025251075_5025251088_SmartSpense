@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\StoreMediaRequest;
+use App\Http\Resources\Api\V1\MediaResource;
+use App\Services\Media\MediaService;
+use App\Support\ApiResponse;
+use Illuminate\Http\Request;
+
+class MediaController extends Controller
+{
+    public function __construct(
+        protected MediaService $mediaService
+    ) {}
+
+    public function index(Request $request)
+    {
+        $filters = $request->validate([
+            'transaction_id' => ['sometimes', 'integer', 'min:1'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        $media = $this->mediaService->getAll(
+            (int) $request->user()->id,
+            $filters
+        );
+
+        return ApiResponse::success([
+            'items' => MediaResource::collection($media->getCollection())->resolve(),
+            'pagination' => [
+                'current_page' => $media->currentPage(),
+                'last_page' => $media->lastPage(),
+                'per_page' => $media->perPage(),
+                'total' => $media->total(),
+            ],
+        ], 'Media retrieved successfully');
+    }
+
+    public function store(StoreMediaRequest $request)
+    {
+        $validated = $request->validated();
+
+        $media = $this->mediaService->upload(
+            (int) $request->user()->id,
+            $request->file('file'),
+            isset($validated['transaction_id']) ? (int) $validated['transaction_id'] : null
+        );
+
+        return ApiResponse::success(
+            MediaResource::make($media)->resolve(),
+            'Media uploaded successfully',
+            201
+        );
+    }
+
+    public function destroy(Request $request, int $id)
+    {
+        $this->mediaService->delete(
+            (int) $request->user()->id,
+            $id
+        );
+
+        return ApiResponse::success(null, 'Media deleted successfully');
+    }
+}
