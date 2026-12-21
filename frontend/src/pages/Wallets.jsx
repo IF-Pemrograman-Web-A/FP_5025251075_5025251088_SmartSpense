@@ -40,8 +40,8 @@ export default function Wallets({ showToast }) {
   const fetchWallets = async () => {
     setLoading(true);
     try {
-      const res = await api.get("/wallets");
-      setWallets(res.data.data || res.data || []);
+      const res = await api.get("/wallets", { params: { per_page: 100 } });
+      setWallets(res.data.data?.items || []);
     } catch {
       showToast("Gagal memuat daftar dompet.", "error");
     } finally {
@@ -60,6 +60,17 @@ export default function Wallets({ showToast }) {
     }
   };
 
+  const resetForm = () => {
+    setEditingId(null);
+    setForm({
+      name: "",
+      type: activeTab === "all" ? "cash" : activeTab,
+      initial_balance: "",
+      color: "#10b981",
+      icon: "💳",
+    });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -76,8 +87,7 @@ export default function Wallets({ showToast }) {
         });
         showToast("Dompet berhasil ditambahkan.", "success");
       }
-      setEditingId(null);
-      setForm({ name: "", type: activeTab === "all" ? "cash" : activeTab, initial_balance: "", color: "#10b981", icon: "💳" });
+      resetForm();
       fetchWallets();
     } catch (err) {
       showToast(err.response?.data?.message || "Gagal menyimpan dompet.", "error");
@@ -92,8 +102,10 @@ export default function Wallets({ showToast }) {
     }
     try {
       await api.post("/transfers", {
-        ...transfer,
+        source_wallet_id: Number(transfer.source_wallet_id),
+        destination_wallet_id: Number(transfer.destination_wallet_id),
         amount: Number(transfer.amount),
+        description: transfer.description,
         transfer_date: new Date().toISOString().slice(0, 19).replace("T", " "),
       });
       showToast("Transfer antar dompet berhasil.", "success");
@@ -278,8 +290,8 @@ export default function Wallets({ showToast }) {
             {editingId && (
               <button
                 type="button"
-                onClick={() => setEditingId(null)}
-                className="px-4 py-2 rounded-lg border text-sm"
+                onClick={resetForm}
+                className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm"
               >
                 Batal
               </button>

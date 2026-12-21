@@ -32,9 +32,12 @@ export default function Records({ showToast }) {
 
   const fetchMeta = async () => {
     try {
-      const [wRes, cRes] = await Promise.all([api.get("/wallets"), api.get("/categories")]);
-      setWallets(wRes.data.data || wRes.data || []);
-      setCategories(cRes.data.data || cRes.data || []);
+      const [wRes, cRes] = await Promise.all([
+        api.get("/wallets", { params: { per_page: 100 } }),
+        api.get("/categories", { params: { per_page: 100 } }),
+      ]);
+      setWallets(wRes.data.data?.items || []);
+      setCategories(cRes.data.data?.items || []);
     } catch {
       /* ditangani saat offline */
     }
@@ -43,11 +46,14 @@ export default function Records({ showToast }) {
   const fetchRecords = async () => {
     setLoading(true);
     try {
+      const { search, ...apiFilters } = filters;
       const params = Object.fromEntries(
-        Object.entries(filters).filter(([, v]) => v !== "")
+        Object.entries(apiFilters).filter(([, v]) => v !== "")
       );
-      const res = await api.get("/transactions", { params });
-      setRecords(res.data.data || res.data || []);
+      const res = await api.get("/transactions", {
+        params: { ...params, per_page: 50 },
+      });
+      setRecords(res.data.data?.items || []);
     } catch {
       showToast("Gagal memuat transaksi.", "error");
     } finally {
@@ -75,6 +81,12 @@ export default function Records({ showToast }) {
     setReceiptFile(file);
   };
 
+  const resetForm = () => {
+    setEditingId(null);
+    setReceiptFile(null);
+    setForm((prev) => ({ ...prev, amount: "", description: "" }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const payload = {
@@ -85,11 +97,10 @@ export default function Records({ showToast }) {
       transaction_date: `${form.transaction_date} 12:00:00`,
     };
 
-    // Nilai penuh A1: jika offline, simpan di IndexedDB
     if (!navigator.onLine) {
       await queueOfflineTransaction(payload);
       showToast("Offline: Transaksi disimpan ke IndexedDB untuk disinkronkan.", "success");
-      setForm({ ...form, amount: "", description: "" });
+      resetForm();
       return;
     }
 
@@ -113,9 +124,7 @@ export default function Records({ showToast }) {
         });
       }
 
-      setEditingId(null);
-      setReceiptFile(null);
-      setForm({ ...form, amount: "", description: "" });
+      resetForm();
       fetchRecords();
     } catch (err) {
       showToast(err.response?.data?.message || "Gagal menyimpan transaksi.", "error");
@@ -128,10 +137,13 @@ export default function Records({ showToast }) {
       showToast("Transaksi dihapus.", "success");
       setDeleteTarget(null);
       fetchRecords();
-    } catch {
-      showToast("Gagal menghapus transaksi.", "error");
+    } catch (err) {
+      showToast(err.response?.data?.message || "Gagal menghapus transaksi.", "error");
     }
   };
+
+  const getWalletName = (walletId) =>
+    wallets.find((w) => w.id === walletId)?.name || `Wallet #${walletId}`;
 
   const filteredCategories = categories.filter((c) => c.type === form.type);
   const visibleRecords = records.filter((r) =>
@@ -234,9 +246,20 @@ export default function Records({ showToast }) {
           />
         </div>
 
-        <button type="submit" className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-lg text-sm font-semibold">
-          {editingId ? "Simpan Perubahan" : "Catat Transaksi"}
-        </button>
+        <div className="flex gap-2">
+          <button type="submit" className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-lg text-sm font-semibold">
+            {editingId ? "Simpan Perubahan" : "Catat Transaksi"}
+          </button>
+          {editingId && (
+            <button
+              type="button"
+              onClick={resetForm}
+              className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm"
+            >
+              Batal
+            </button>
+          )}
+        </div>
       </form>
 
       {/* Filter per Dompet, Jenis, Rentang Tanggal & Search */}
@@ -267,6 +290,7 @@ export default function Records({ showToast }) {
           <option value="">Semua Jenis</option>
           <option value="expense">Expense</option>
           <option value="income">Income</option>
+          <option value="transfer">Transfer</option>
         </select>
         <input
           type="date"
@@ -296,30 +320,41 @@ export default function Records({ showToast }) {
               <div>
                 <p className="font-semibold">{tx.description || tx.category?.name || "Transaksi"}</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {formatDate(tx.transaction_date)} • {tx.wallet?.name || `Wallet #${tx.wallet_id}`} • {tx.category?.name || tx.type}
+                  {formatDate(tx.transaction_date)} • {getWalletName(tx.wallet_id)} • {tx.category?.name || tx.type}
                 </p>
               </div>
               <div className="flex items-center gap-4">
-                <span className={`font-bold ${tx.type === "income" ? "text-emerald-600" : "text-red-500"}`}>
-                  {tx.type === "income" ? "+" : "-"}{formatRupiah(tx.amount)}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingId(tx.id);
-                    setForm({
-                      type: tx.type,
-                      amount: tx.amount,
-                      wallet_id: tx.wallet_id,
-                      category_id: tx.category_id || "",
-                      transaction_date: (tx.transaction_date || "").slice(0, 10),
-                      description: tx.description || "",
-                    });
-                  }}
-                  className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                <span
+                  className={`font-bold ${
+                    tx.type === "income"
+                      ? "text-emerald-600"
+                      : tx.type === "transfer"
+                      ? "text-blue-500"
+                      : "text-red-500"
+                  }`}
                 >
-                  Edit
-                </button>
+                  {tx.type === "income" ? "+" : tx.type === "expense" ? "-" : ""}
+                  {formatRupiah(tx.amount)}
+                </span>
+                {tx.type !== "transfer" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingId(tx.id);
+                      setForm({
+                        type: tx.type,
+                        amount: tx.amount,
+                        wallet_id: tx.wallet_id,
+                        category_id: tx.category_id || "",
+                        transaction_date: (tx.transaction_date || "").slice(0, 10),
+                        description: tx.description || "",
+                      });
+                    }}
+                    className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                  >
+                    Edit
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setDeleteTarget(tx)}

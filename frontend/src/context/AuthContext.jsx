@@ -17,10 +17,12 @@ export function AuthProvider({ children }) {
     try {
       const [userRes, walletRes] = await Promise.all([
         api.get("/user"),
-        api.get("/wallets"),
+        api.get("/wallets", { params: { per_page: 100 } }),
       ]);
       setUser(userRes.data.data || userRes.data);
-      const wallets = walletRes.data.data || walletRes.data || [];
+      const wallets =
+        walletRes.data.data?.items ||
+        (Array.isArray(walletRes.data.data) ? walletRes.data.data : []);
       setHasWallet(wallets.length > 0);
     } catch {
       localStorage.removeItem("token");
@@ -41,12 +43,19 @@ export function AuthProvider({ children }) {
     await checkSession();
   };
 
-  const register = async (name, email, password, password_confirmation) => {
+  const register = async (
+    name,
+    email,
+    password,
+    password_confirmation,
+    initial_balance = 0
+  ) => {
     const res = await api.post("/register", {
       name,
       email,
       password,
       password_confirmation,
+      initial_balance: Number(initial_balance) || 0,
     });
     const token = res.data.token || res.data.data?.token;
     localStorage.setItem("token", token);

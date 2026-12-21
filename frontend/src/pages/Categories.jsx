@@ -12,8 +12,8 @@ export default function Categories({ showToast }) {
   const fetchCategories = async () => {
     setLoading(true);
     try {
-      const res = await api.get("/categories");
-      setCategories(res.data.data || res.data || []);
+      const res = await api.get("/categories", { params: { per_page: 100 } });
+      setCategories(res.data.data?.items || []);
     } catch {
       showToast("Gagal memuat kategori.", "error");
     } finally {
@@ -25,6 +25,11 @@ export default function Categories({ showToast }) {
     fetchCategories();
   }, []);
 
+  const resetForm = () => {
+    setEditingId(null);
+    setForm({ name: "", type: "expense", icon: "🍔", color: "#ef4444" });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -35,8 +40,7 @@ export default function Categories({ showToast }) {
         await api.post("/categories", form);
         showToast("Kategori ditambahkan.", "success");
       }
-      setEditingId(null);
-      setForm({ name: "", type: "expense", icon: "🍔", color: "#ef4444" });
+      resetForm();
       fetchCategories();
     } catch (err) {
       showToast(err.response?.data?.message || "Gagal menyimpan kategori.", "error");
@@ -49,8 +53,8 @@ export default function Categories({ showToast }) {
       showToast("Kategori dihapus.", "success");
       setDeleteTarget(null);
       fetchCategories();
-    } catch {
-      showToast("Gagal menghapus kategori.", "error");
+    } catch (err) {
+      showToast(err.response?.data?.message || "Gagal menghapus kategori.", "error");
     }
   };
 
@@ -91,9 +95,20 @@ export default function Categories({ showToast }) {
             className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm"
           />
         </div>
-        <button type="submit" className="bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-4 rounded-lg text-sm font-medium">
-          {editingId ? "Update" : "Tambah"}
-        </button>
+        <div className="flex gap-2">
+          <button type="submit" className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-4 rounded-lg text-sm font-medium">
+            {editingId ? "Update" : "Tambah"}
+          </button>
+          {editingId && (
+            <button
+              type="button"
+              onClick={resetForm}
+              className="py-2 px-3 rounded-lg border border-slate-300 dark:border-slate-600 text-sm"
+            >
+              Batal
+            </button>
+          )}
+        </div>
       </form>
 
       {loading ? (
@@ -111,25 +126,31 @@ export default function Categories({ showToast }) {
                   </span>
                 </div>
               </div>
-              <div className="flex gap-2 text-xs">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingId(c.id);
-                    setForm({ name: c.name, type: c.type, icon: c.icon || "", color: c.color || "#10b981" });
-                  }}
-                  className="text-blue-600 dark:text-blue-400 hover:underline"
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleteTarget(c)}
-                  className="text-red-600 dark:text-red-400 hover:underline"
-                >
-                  Hapus
-                </button>
-              </div>
+              {c.is_system ? (
+                <span className="text-xs px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                  Sistem
+                </span>
+              ) : (
+                <div className="flex gap-2 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingId(c.id);
+                      setForm({ name: c.name, type: c.type, icon: c.icon || "", color: c.color || "#10b981" });
+                    }}
+                    className="text-blue-600 dark:text-blue-400 hover:underline"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget(c)}
+                    className="text-red-600 dark:text-red-400 hover:underline"
+                  >
+                    Hapus
+                  </button>
+                </div>
+              )}
             </div>
           ))}
         </div>

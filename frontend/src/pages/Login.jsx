@@ -4,7 +4,13 @@ import { useAuth } from "../context/AuthContext";
 
 export default function Login({ showToast }) {
   const [isRegister, setIsRegister] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "" });
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirm: "",
+    initial_balance: "0",
+  });
   const [submitting, setSubmitting] = useState(false);
   const { login, register } = useAuth();
   const navigate = useNavigate();
@@ -18,7 +24,13 @@ export default function Login({ showToast }) {
     setSubmitting(true);
     try {
       if (isRegister) {
-        await register(form.name, form.email, form.password, form.confirm);
+        await register(
+          form.name,
+          form.email,
+          form.password,
+          form.confirm,
+          form.initial_balance
+        );
         showToast("Registrasi berhasil!", "success");
       } else {
         await login(form.email, form.password);
@@ -26,7 +38,9 @@ export default function Login({ showToast }) {
       }
       navigate("/");
     } catch (err) {
-      showToast(err.response?.data?.message || "Autentikasi gagal.", "error");
+      const errors = err.response?.data?.errors;
+      const firstError = errors ? Object.values(errors).flat()[0] : null;
+      showToast(firstError || err.response?.data?.message || "Autentikasi gagal.", "error");
     } finally {
       setSubmitting(false);
     }
@@ -75,13 +89,13 @@ export default function Login({ showToast }) {
 
           <div>
             <label htmlFor="password" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Password
+              Password (minimal 8 karakter)
             </label>
             <input
               id="password"
               type="password"
               required
-              minLength={6}
+              minLength={8}
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
               className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-slate-900 dark:text-white"
@@ -89,20 +103,36 @@ export default function Login({ showToast }) {
           </div>
 
           {isRegister && (
-            <div>
-              <label htmlFor="confirm" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
-                Konfirmasi Password
-              </label>
-              <input
-                id="confirm"
-                type="password"
-                required
-                minLength={6}
-                value={form.confirm}
-                onChange={(e) => setForm({ ...form, confirm: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-slate-900 dark:text-white"
-              />
-            </div>
+            <>
+              <div>
+                <label htmlFor="confirm" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+                  Konfirmasi Password
+                </label>
+                <input
+                  id="confirm"
+                  type="password"
+                  required
+                  minLength={8}
+                  value={form.confirm}
+                  onChange={(e) => setForm({ ...form, confirm: e.target.value })}
+                  className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-slate-900 dark:text-white"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="initial_balance" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+                  Saldo Awal Dompet Cash (IDR)
+                </label>
+                <input
+                  id="initial_balance"
+                  type="number"
+                  min="0"
+                  value={form.initial_balance}
+                  onChange={(e) => setForm({ ...form, initial_balance: e.target.value })}
+                  className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-slate-900 dark:text-white"
+                />
+              </div>
+            </>
           )}
 
           <button

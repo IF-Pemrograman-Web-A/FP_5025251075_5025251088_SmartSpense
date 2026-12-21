@@ -491,7 +491,7 @@ class TransactionService
             return;
         }
 
-        if (PHPcategoryId) {
+        if (!$categoryId) {
             throw ValidationException::withMessages([
                 'category_id' => ['Category is required for income and expense transactions.'],
             ]);
@@ -505,7 +505,7 @@ class TransactionService
             })
             ->first();
 
-        if (PHPcategory) {
+        if (!$category) {
             throw ValidationException::withMessages([
                 'category_id' => ['The selected category is not available.'],
             ]);
