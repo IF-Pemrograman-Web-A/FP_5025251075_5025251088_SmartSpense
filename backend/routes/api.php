@@ -5,6 +5,7 @@ use App\Support\ApiResponse;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\WalletController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\TransactionController;
 
 Route::prefix('v1')->group(function () {
 
@@ -58,6 +59,15 @@ Route::prefix('v1')->group(function () {
             Route::get('/{id}', [CategoryController::class, 'show']);
             Route::put('/{id}', [CategoryController::class, 'update']);
             Route::delete('/{id}', [CategoryController::class, 'destroy']);
+        });
+
+        Route::prefix('transactions')->group(function () {
+            Route::get('/', [TransactionController::class, 'index']);
+            Route::post('/', [TransactionController::class, 'store']);
+
+            Route::get('/{id}', [TransactionController::class, 'show']);
+            Route::put('/{id}', [TransactionController::class, 'update']);
+            Route::delete('/{id}', [TransactionController::class, 'destroy']);
         });
 
 
