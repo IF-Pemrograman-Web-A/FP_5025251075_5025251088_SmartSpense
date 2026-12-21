@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Support\ApiResponse;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\WalletController;
+use App\Http\Controllers\Api\V1\CategoryController;
 
 Route::prefix('v1')->group(function () {
 
@@ -48,6 +49,15 @@ Route::prefix('v1')->group(function () {
                 WalletController::class,
                  'balanceHistory',
             ]);
+        });
+
+        Route::prefix('categories')->group(function () {
+            Route::get('/', [CategoryController::class, 'index']);
+            Route::post('/', [CategoryController::class, 'store']);
+
+            Route::get('/{id}', [CategoryController::class, 'show']);
+            Route::put('/{id}', [CategoryController::class, 'update']);
+            Route::delete('/{id}', [CategoryController::class, 'destroy']);
         });
 
 

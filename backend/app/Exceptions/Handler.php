@@ -2,6 +2,10 @@
 
 namespace App\Exceptions;
 
+use App\Support\ApiResponse;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Illuminate\Http\Request;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Throwable;
 
@@ -21,10 +25,22 @@ class Handler extends ExceptionHandler
     /**
      * Register the exception handling callbacks for the application.
      */
+
     public function register(): void
-    {
-        $this->reportable(function (Throwable $e) {
-            //
-        });
-    }
+{
+    $this->renderable(function (Throwable $e, Request $request) {
+        if (!$request->is('api/*')) {
+            return null;
+        }
+
+        if (
+            $e instanceof ModelNotFoundException ||
+            $e instanceof NotFoundHttpException
+        ) {
+            return ApiResponse::error('Resource not found', null, 404);
+        }
+
+        return null;
+    });
+}
 }
