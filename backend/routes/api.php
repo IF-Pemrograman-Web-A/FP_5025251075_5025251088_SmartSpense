@@ -9,6 +9,8 @@ use App\Http\Controllers\Api\V1\TransactionController;
 use App\Http\Controllers\Api\V1\TransferController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\MediaController;
+use App\Http\Controllers\Api\V1\SettingController;
+use App\Http\Controllers\Api\V1\NotificationController;
 
 Route::prefix('v1')->group(function () {
 
@@ -93,6 +95,21 @@ Route::prefix('v1')->group(function () {
             Route::post('/', [MediaController::class, 'store']);
             Route::delete('/{id}', [MediaController::class, 'destroy']);
         });
+
+        Route::prefix('settings')->group(function () {
+            Route::get('/', [SettingController::class, 'show']);
+            Route::put('/', [SettingController::class, 'update']);
+            Route::post('/reset', [SettingController::class, 'reset']);
+        });
+
+        Route::prefix('notifications')->group(function () {
+            Route::get('/', [NotificationController::class, 'index']);
+            Route::patch('/read-all', [NotificationController::class, 'markAllAsRead']);
+            Route::get('/{id}', [NotificationController::class, 'show']);
+            Route::patch('/{id}/read', [NotificationController::class, 'markAsRead']);
+            Route::delete('/{id}', [NotificationController::class, 'destroy']);
+        });
+        
     });
 
 });
