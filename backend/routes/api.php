@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\TransactionController;
 use App\Http\Controllers\Api\V1\TransferController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\MediaController;
+use App\Http\Controllers\Api\V1\StatisticsController;
 
 Route::prefix('v1')->group(function () {
 
@@ -92,6 +93,17 @@ Route::prefix('v1')->group(function () {
             Route::get('/', [MediaController::class, 'index']);
             Route::post('/', [MediaController::class, 'store']);
             Route::delete('/{id}', [MediaController::class, 'destroy']);
+        });
+
+        Route::prefix('statistics')->group(function () {
+            Route::get('/balance-trend', [StatisticsController::class, 'balanceTrend']);
+            Route::get('/spending', [StatisticsController::class, 'spending']);
+            Route::get('/income', [StatisticsController::class, 'income']);
+            Route::get('/cash-flow', [StatisticsController::class, 'cashFlow']);
+            Route::get('/category-breakdown', [StatisticsController::class, 'categoryBreakdown']);
+            Route::get('/monthly', [StatisticsController::class, 'monthly']);
+            Route::get('/yearly', [StatisticsController::class, 'yearly']);
+            Route::get('/compare', [StatisticsController::class, 'compare']);
         });
     });
 

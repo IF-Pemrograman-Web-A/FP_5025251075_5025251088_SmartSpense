@@ -13,110 +13,98 @@ class StatisticsController extends Controller
         protected StatisticsService $statisticsService
     ) {}
 
-    /**
-     * GET /statistics/overview
-     */
-    public function overview(Request $request)
+    private function filters(Request $request): array
     {
-        $filters = $request->validate([
+        return $request->validate([
             'start_date' => ['sometimes', 'date'],
             'end_date' => ['sometimes', 'date', 'after_or_equal:start_date'],
-        ]);
-
-        $data = $this->statisticsService->getOverview(
-            $request->user()->id,
-            $filters
-        );
-
-        return ApiResponse::success(
-            $data,
-            'Statistics overview retrieved successfully.'
-        );
-    }
-
-    /**
-     * GET /statistics/income-expense
-     */
-    public function incomeExpense(Request $request)
-    {
-        $filters = $request->validate([
-            'start_date' => ['sometimes', 'date'],
-            'end_date' => ['sometimes', 'date', 'after_or_equal:start_date'],
+            'month' => ['sometimes', 'integer', 'between:1,12'],
+            'year' => ['sometimes', 'integer', 'between:2000,2100'],
+            'wallet_id' => ['sometimes', 'integer', 'min:1'],
+            'category_id' => ['sometimes', 'integer', 'min:1'],
+            'type' => ['sometimes', 'in:income,expense,transfer,adjustment'],
+            'compare_previous' => ['sometimes', 'boolean'],
             'group_by' => ['sometimes', 'in:daily,weekly,monthly'],
         ]);
-
-        $data = $this->statisticsService->getIncomeExpense(
-            $request->user()->id,
-            $filters
-        );
-
-        return ApiResponse::success(
-            $data,
-            'Income expense statistics retrieved successfully.'
-        );
     }
 
-    /**
-     * GET /statistics/categories
-     */
-    public function categories(Request $request)
+    public function balanceTrend(Request $request)
     {
-        $filters = $request->validate([
-            'start_date' => ['sometimes', 'date'],
-            'end_date' => ['sometimes', 'date', 'after_or_equal:start_date'],
-            'type' => ['sometimes', 'in:income,expense'],
-        ]);
-
-        $data = $this->statisticsService->getCategories(
-            $request->user()->id,
-            $filters
+        $data = $this->statisticsService->getBalanceTrend(
+            (int) $request->user()->id,
+            $this->filters($request)
         );
 
-        return ApiResponse::success(
-            $data,
-            'Category statistics retrieved successfully.'
-        );
+        return ApiResponse::success($data, 'Balance trend retrieved successfully.');
     }
 
-    /**
-     * GET /statistics/wallets
-     */
-    public function wallets(Request $request)
+    public function spending(Request $request)
     {
-        $filters = $request->validate([
-            'start_date' => ['sometimes', 'date'],
-            'end_date' => ['sometimes', 'date', 'after_or_equal:start_date'],
-        ]);
-
-        $data = $this->statisticsService->getWallets(
-            $request->user()->id,
-            $filters
+        $data = $this->statisticsService->getSpending(
+            (int) $request->user()->id,
+            $this->filters($request)
         );
 
-        return ApiResponse::success(
-            $data,
-            'Wallet statistics retrieved successfully.'
-        );
+        return ApiResponse::success($data, 'Spending statistics retrieved successfully.');
     }
 
-    /**
-     * GET /statistics/comparison
-     */
-    public function comparison(Request $request)
+    public function income(Request $request)
     {
-        $filters = $request->validate([
-            'start_date' => ['sometimes', 'date'],
-            'end_date' => ['sometimes', 'date', 'after_or_equal:start_date'],
-        ]);
+        $data = $this->statisticsService->getIncome(
+            (int) $request->user()->id,
+            $this->filters($request)
+        );
 
+        return ApiResponse::success($data, 'Income statistics retrieved successfully.');
+    }
+
+    public function cashFlow(Request $request)
+    {
+        $data = $this->statisticsService->getCashFlow(
+            (int) $request->user()->id,
+            $this->filters($request)
+        );
+
+        return ApiResponse::success($data, 'Cash flow retrieved successfully.');
+    }
+
+    public function categoryBreakdown(Request $request)
+    {
+        $data = $this->statisticsService->getCategoryBreakdown(
+            (int) $request->user()->id,
+            $this->filters($request)
+        );
+
+        return ApiResponse::success($data, 'Category breakdown retrieved successfully.');
+    }
+
+    public function monthly(Request $request)
+    {
+        $data = $this->statisticsService->getMonthlyReport(
+            (int) $request->user()->id,
+            $this->filters($request)
+        );
+
+        return ApiResponse::success($data, 'Monthly report retrieved successfully.');
+    }
+
+    public function yearly(Request $request)
+    {
+        $data = $this->statisticsService->getYearlyReport(
+            (int) $request->user()->id,
+            $this->filters($request)
+        );
+
+        return ApiResponse::success($data, 'Yearly report retrieved successfully.');
+    }
+
+    public function compare(Request $request)
+    {
         $data = $this->statisticsService->getComparison(
-            $request->user()->id,
-            $filters
+            (int) $request->user()->id,
+            $this->filters($request)
         );
 
-        return ApiResponse::success(
-            $data,
-            'Statistics comparison retrieved successfully.'
-        );
+        return ApiResponse::success($data, 'Statistics comparison retrieved successfully.');
     }
 }
