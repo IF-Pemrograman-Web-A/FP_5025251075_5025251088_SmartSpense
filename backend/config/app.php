@@ -32,6 +32,8 @@ return [
 
     'env' => env('APP_ENV', 'production'),
 
+    'commit' => env('RENDER_GIT_COMMIT', 'local'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Debug Mode

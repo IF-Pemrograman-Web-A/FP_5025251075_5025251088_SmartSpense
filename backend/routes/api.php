@@ -19,7 +19,7 @@ Route::prefix('v1')->group(function () {
     // Health Check
     Route::get('/health', function () {
         return ApiResponse::success(
-            ['status' => 'OK'],
+            ['status' => 'OK', 'environment' => config('app.env'), 'commit' => config('app.commit')],
             'SmartSpense API is running'
         );
     });

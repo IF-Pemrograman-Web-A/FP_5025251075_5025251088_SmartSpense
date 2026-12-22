@@ -1,13 +1,19 @@
 import { useEffect, useState } from "react";
 import api from "../services/api";
 import ConfirmModal from "../components/ConfirmModal";
+import AppIcon, { ICONS } from "../components/AppIcon";
 
 export default function Categories({ showToast }) {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
-  const [form, setForm] = useState({ name: "", type: "expense", icon: "🍔", color: "#ef4444" });
+  const [form, setForm] = useState({
+    name: "",
+    type: "expense",
+    icon: "utensils",
+    color: "#ef4444",
+  });
 
   const fetchCategories = async () => {
     setLoading(true);
@@ -27,7 +33,7 @@ export default function Categories({ showToast }) {
 
   const resetForm = () => {
     setEditingId(null);
-    setForm({ name: "", type: "expense", icon: "🍔", color: "#ef4444" });
+    setForm({ name: "", type: "expense", icon: "utensils", color: "#ef4444" });
   };
 
   const handleSubmit = async (e) => {
@@ -43,7 +49,10 @@ export default function Categories({ showToast }) {
       resetForm();
       fetchCategories();
     } catch (err) {
-      showToast(err.response?.data?.message || "Gagal menyimpan kategori.", "error");
+      showToast(
+        err.response?.data?.message || "Gagal menyimpan kategori.",
+        "error",
+      );
     }
   };
 
@@ -54,7 +63,10 @@ export default function Categories({ showToast }) {
       setDeleteTarget(null);
       fetchCategories();
     } catch (err) {
-      showToast(err.response?.data?.message || "Gagal menghapus kategori.", "error");
+      showToast(
+        err.response?.data?.message || "Gagal menghapus kategori.",
+        "error",
+      );
     }
   };
 
@@ -62,9 +74,14 @@ export default function Categories({ showToast }) {
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">Kategori Pemasukan & Pengeluaran</h1>
 
-      <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-800 rounded-xl p-5 shadow grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+      <form
+        onSubmit={handleSubmit}
+        className="bg-white dark:bg-slate-800 rounded-xl p-5 shadow grid grid-cols-1 sm:grid-cols-5 gap-3 items-end"
+      >
         <div className="sm:col-span-2">
-          <label htmlFor="c-name" className="block text-xs font-medium mb-1">Nama Kategori</label>
+          <label htmlFor="c-name" className="block text-xs font-medium mb-1">
+            Nama Kategori
+          </label>
           <input
             id="c-name"
             required
@@ -75,7 +92,9 @@ export default function Categories({ showToast }) {
           />
         </div>
         <div>
-          <label htmlFor="c-type" className="block text-xs font-medium mb-1">Jenis</label>
+          <label htmlFor="c-type" className="block text-xs font-medium mb-1">
+            Jenis
+          </label>
           <select
             id="c-type"
             value={form.type}
@@ -87,16 +106,30 @@ export default function Categories({ showToast }) {
           </select>
         </div>
         <div>
-          <label htmlFor="c-icon" className="block text-xs font-medium mb-1">Ikon</label>
-          <input
+          <label htmlFor="c-icon" className="block text-xs font-medium mb-1">
+            Ikon
+          </label>
+          <select
             id="c-icon"
             value={form.icon}
             onChange={(e) => setForm({ ...form, icon: e.target.value })}
-            className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm"
-          />
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm"
+          >
+            {!ICONS[form.icon] && (
+              <option value={form.icon}>{form.icon || "Tanpa ikon"}</option>
+            )}
+            {Object.keys(ICONS).map((key) => (
+              <option key={key} value={key}>
+                {key}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="flex gap-2">
-          <button type="submit" className="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white py-2 px-4 rounded-lg text-sm font-medium">
+          <button
+            type="submit"
+            className="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white py-2 px-4 rounded-lg text-sm font-medium"
+          >
             {editingId ? "Update" : "Tambah"}
           </button>
           {editingId && (
@@ -116,12 +149,19 @@ export default function Categories({ showToast }) {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {categories.map((c) => (
-            <div key={c.id} className="bg-white dark:bg-slate-800 rounded-xl p-4 shadow flex items-center justify-between">
+            <div
+              key={c.id}
+              className="bg-white dark:bg-slate-800 rounded-xl p-4 shadow flex items-center justify-between"
+            >
               <div className="flex items-center gap-3">
-                <span className="text-2xl" aria-hidden="true">{c.icon || "🏷️"}</span>
+                <span className="text-2xl">
+                  <AppIcon name={c.icon} color={c.color} />
+                </span>
                 <div>
                   <p className="font-semibold">{c.name}</p>
-                  <span className={`text-xs font-medium ${c.type === "income" ? "text-emerald-700 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
+                  <span
+                    className={`text-xs font-medium ${c.type === "income" ? "text-emerald-700 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}
+                  >
                     {c.type}
                   </span>
                 </div>
@@ -136,7 +176,12 @@ export default function Categories({ showToast }) {
                     type="button"
                     onClick={() => {
                       setEditingId(c.id);
-                      setForm({ name: c.name, type: c.type, icon: c.icon || "", color: c.color || "#10b981" });
+                      setForm({
+                        name: c.name,
+                        type: c.type,
+                        icon: c.icon || "",
+                        color: c.color || "#10b981",
+                      });
                     }}
                     className="text-blue-600 dark:text-blue-400 hover:underline"
                   >

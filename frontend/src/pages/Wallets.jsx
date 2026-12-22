@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import api from "../services/api";
 import { formatRupiah } from "../utils/format";
 import ConfirmModal from "../components/ConfirmModal";
+import AppIcon from "../components/AppIcon";
 
 const WALLET_TABS = [
   { value: "all", label: "Semua" },
@@ -203,7 +204,7 @@ export default function Wallets({ showToast }) {
                     {w.type}
                   </span>
                   <h2 className="text-lg font-semibold">
-                    {w.icon} {w.name}
+                    <AppIcon name={w.icon || "wallet"} size={18} /> {w.name}
                   </h2>
                 </div>
                 <div className="flex gap-2 text-xs">
