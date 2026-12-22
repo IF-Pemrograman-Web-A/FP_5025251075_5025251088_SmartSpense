@@ -13,15 +13,47 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+export const clearCache = () =>
+  Object.keys(localStorage)
+    .filter((k) => k.startsWith("cache:"))
+    .forEach((k) => localStorage.removeItem(k));
+
+// GET terakhir disimpan agar halaman tetap berisi saat offline
+const cacheKey = (c) => `cache:${c.url}:${JSON.stringify(c.params || {})}`;
+
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (response.config.method === "get") {
+      try {
+        localStorage.setItem(
+          cacheKey(response.config),
+          JSON.stringify(response.data),
+        );
+      } catch {
+        /* penyimpanan penuh */
+      }
+    }
+    return response;
+  },
   (error) => {
-    if (error.response?.status === 401 && window.location.pathname !== "/login") {
+    const { config, response } = error;
+    if (!response && config?.method === "get") {
+      const saved = localStorage.getItem(cacheKey(config));
+      if (saved)
+        return Promise.resolve({
+          data: JSON.parse(saved),
+          status: 200,
+          config,
+          headers: {},
+        });
+    }
+    if (response?.status === 401 && window.location.pathname !== "/login") {
       localStorage.removeItem("token");
+      clearCache();
       window.location.href = "/login";
     }
     return Promise.reject(error);
-  }
+  },
 );
 
 export default api;

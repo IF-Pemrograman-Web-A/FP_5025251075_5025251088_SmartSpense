@@ -25,7 +25,10 @@ export default function Onboarding({ showToast }) {
       showToast("Dompet Tunai awal berhasil dibuat!", "success");
       navigate("/");
     } catch (err) {
-      showToast(err.response?.data?.message || "Gagal membuat dompet awal.", "error");
+      showToast(
+        err.response?.data?.message || "Gagal membuat dompet awal.",
+        "error",
+      );
     } finally {
       setSaving(false);
     }
@@ -38,12 +41,16 @@ export default function Onboarding({ showToast }) {
           Atur Dompet Tunai Pertama
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-300 mb-6">
-          Masukkan saldo uang tunai (Cash) yang Anda pegang saat ini untuk mulai mencatat transaksi.
+          Masukkan saldo uang tunai (Cash) yang Anda pegang saat ini untuk mulai
+          mencatat transaksi.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="initial_balance" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+            <label
+              htmlFor="initial_balance"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+            >
               Saldo Awal Cash (IDR)
             </label>
             <input
@@ -60,7 +67,7 @@ export default function Onboarding({ showToast }) {
           <button
             type="submit"
             disabled={saving}
-            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg disabled:opacity-50"
+            className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-lg disabled:opacity-50"
           >
             {saving ? "Menyimpan..." : "Mulai Gunakan SmartSpense"}
           </button>

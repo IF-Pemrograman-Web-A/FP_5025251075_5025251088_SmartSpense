@@ -60,7 +60,7 @@ export default function Layout() {
     <div className="min-h-screen flex flex-col md:flex-row bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100">
       {/* Sidebar untuk Tablet & Desktop */}
       <aside className="hidden md:flex md:sticky md:top-0 md:h-screen md:w-60 flex-col bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 p-4">
-        <div className="text-xl font-bold text-emerald-600 mb-6">
+        <div className="text-xl font-bold text-emerald-700 dark:text-emerald-400 mb-6">
           SmartSpense
         </div>
         <nav
@@ -77,7 +77,7 @@ export default function Layout() {
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium ${
                     isActive
-                      ? "bg-emerald-600 text-white"
+                      ? "bg-emerald-700 text-white"
                       : "text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700"
                   }`
                 }
@@ -92,7 +92,7 @@ export default function Layout() {
           <NavLink
             to="/settings"
             className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium ${isActive ? "bg-emerald-600 text-white" : "hover:bg-slate-100 dark:hover:bg-slate-700"}`
+              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium ${isActive ? "bg-emerald-700 text-white" : "hover:bg-slate-100 dark:hover:bg-slate-700"}`
             }
           >
             <SettingsIcon className="w-4 h-4" aria-hidden="true" />
@@ -140,7 +140,9 @@ export default function Layout() {
           </div>
         )}
         <header className="md:hidden flex items-center justify-between bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3">
-          <span className="font-bold text-emerald-600">SmartSpense</span>
+          <span className="font-bold text-emerald-700 dark:text-emerald-400">
+            SmartSpense
+          </span>
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -183,7 +185,7 @@ export default function Layout() {
             className={({ isActive }) =>
               `flex flex-col items-center text-xs ${
                 isActive
-                  ? "text-emerald-600 font-semibold"
+                  ? "text-emerald-700 dark:text-emerald-400 font-semibold"
                   : "text-slate-600 dark:text-slate-400"
               }`
             }

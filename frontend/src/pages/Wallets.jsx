@@ -90,7 +90,10 @@ export default function Wallets({ showToast }) {
       resetForm();
       fetchWallets();
     } catch (err) {
-      showToast(err.response?.data?.message || "Gagal menyimpan dompet.", "error");
+      showToast(
+        err.response?.data?.message || "Gagal menyimpan dompet.",
+        "error",
+      );
     }
   };
 
@@ -109,7 +112,12 @@ export default function Wallets({ showToast }) {
         transfer_date: new Date().toISOString().slice(0, 19).replace("T", " "),
       });
       showToast("Transfer antar dompet berhasil.", "success");
-      setTransfer({ source_wallet_id: "", destination_wallet_id: "", amount: "", description: "" });
+      setTransfer({
+        source_wallet_id: "",
+        destination_wallet_id: "",
+        amount: "",
+        description: "",
+      });
       fetchWallets();
     } catch (err) {
       showToast(err.response?.data?.message || "Transfer gagal.", "error");
@@ -123,7 +131,10 @@ export default function Wallets({ showToast }) {
       setDeleteTarget(null);
       fetchWallets();
     } catch (err) {
-      showToast(err.response?.data?.message || "Gagal menghapus dompet.", "error");
+      showToast(
+        err.response?.data?.message || "Gagal menghapus dompet.",
+        "error",
+      );
     }
   };
 
@@ -139,7 +150,11 @@ export default function Wallets({ showToast }) {
 
       {/* Tabs & Search */}
       <div className="flex flex-col md:flex-row gap-3 justify-between">
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter tipe dompet">
+        <div
+          className="flex flex-wrap gap-2"
+          role="tablist"
+          aria-label="Filter tipe dompet"
+        >
           {WALLET_TABS.map((t) => (
             <button
               key={t.value}
@@ -149,7 +164,7 @@ export default function Wallets({ showToast }) {
               onClick={() => handleTabChange(t.value)}
               className={`px-3 py-1.5 rounded-full text-xs font-medium ${
                 activeTab === t.value
-                  ? "bg-emerald-600 text-white"
+                  ? "bg-emerald-700 text-white"
                   : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
               }`}
             >
@@ -171,7 +186,9 @@ export default function Wallets({ showToast }) {
       {loading ? (
         <p className="text-sm text-slate-500">Memuat dompet...</p>
       ) : filtered.length === 0 ? (
-        <p className="text-sm text-slate-500">Belum ada dompet pada kategori ini.</p>
+        <p className="text-sm text-slate-500">
+          Belum ada dompet pada kategori ini.
+        </p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((w) => (
@@ -182,7 +199,9 @@ export default function Wallets({ showToast }) {
             >
               <div className="flex justify-between items-start">
                 <div>
-                  <span className="text-xs uppercase text-slate-500 dark:text-slate-400">{w.type}</span>
+                  <span className="text-xs uppercase text-slate-500 dark:text-slate-400">
+                    {w.type}
+                  </span>
                   <h2 className="text-lg font-semibold">
                     {w.icon} {w.name}
                   </h2>
@@ -213,7 +232,7 @@ export default function Wallets({ showToast }) {
                   </button>
                 </div>
               </div>
-              <p className="mt-3 text-xl font-bold text-emerald-600 dark:text-emerald-400">
+              <p className="mt-3 text-xl font-bold text-emerald-700 dark:text-emerald-400 dark:text-emerald-400">
                 {formatRupiah(w.current_balance ?? w.initial_balance)}
               </p>
             </article>
@@ -223,10 +242,17 @@ export default function Wallets({ showToast }) {
 
       {/* Form Tambah/Edit Dompet & Transfer */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-800 rounded-xl p-5 shadow space-y-3">
-          <h2 className="font-bold text-lg">{editingId ? "Edit Dompet" : "Tambah Dompet Baru"}</h2>
+        <form
+          onSubmit={handleSubmit}
+          className="bg-white dark:bg-slate-800 rounded-xl p-5 shadow space-y-3"
+        >
+          <h2 className="font-bold text-lg">
+            {editingId ? "Edit Dompet" : "Tambah Dompet Baru"}
+          </h2>
           <div>
-            <label htmlFor="w-name" className="block text-xs font-medium mb-1">Nama Dompet</label>
+            <label htmlFor="w-name" className="block text-xs font-medium mb-1">
+              Nama Dompet
+            </label>
             <input
               id="w-name"
               required
@@ -237,7 +263,12 @@ export default function Wallets({ showToast }) {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="w-type" className="block text-xs font-medium mb-1">Tipe</label>
+              <label
+                htmlFor="w-type"
+                className="block text-xs font-medium mb-1"
+              >
+                Tipe
+              </label>
               <select
                 id="w-type"
                 value={form.type}
@@ -245,26 +276,40 @@ export default function Wallets({ showToast }) {
                 className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm"
               >
                 {WALLET_TABS.filter((t) => t.value !== "all").map((t) => (
-                  <option key={t.value} value={t.value}>{t.label}</option>
+                  <option key={t.value} value={t.value}>
+                    {t.label}
+                  </option>
                 ))}
               </select>
             </div>
             <div>
-              <label htmlFor="w-balance" className="block text-xs font-medium mb-1">Saldo Awal (IDR)</label>
+              <label
+                htmlFor="w-balance"
+                className="block text-xs font-medium mb-1"
+              >
+                Saldo Awal (IDR)
+              </label>
               <input
                 id="w-balance"
                 type="number"
                 min="0"
                 required
                 value={form.initial_balance}
-                onChange={(e) => setForm({ ...form, initial_balance: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, initial_balance: e.target.value })
+                }
                 className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm"
               />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="w-icon" className="block text-xs font-medium mb-1">Ikon / Emoji</label>
+              <label
+                htmlFor="w-icon"
+                className="block text-xs font-medium mb-1"
+              >
+                Ikon / Emoji
+              </label>
               <input
                 id="w-icon"
                 value={form.icon}
@@ -273,7 +318,12 @@ export default function Wallets({ showToast }) {
               />
             </div>
             <div>
-              <label htmlFor="w-color" className="block text-xs font-medium mb-1">Warna</label>
+              <label
+                htmlFor="w-color"
+                className="block text-xs font-medium mb-1"
+              >
+                Warna
+              </label>
               <input
                 id="w-color"
                 type="color"
@@ -284,7 +334,10 @@ export default function Wallets({ showToast }) {
             </div>
           </div>
           <div className="flex gap-2">
-            <button type="submit" className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+            <button
+              type="submit"
+              className="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg text-sm font-medium"
+            >
               {editingId ? "Simpan Perubahan" : "Tambah Dompet"}
             </button>
             {editingId && (
@@ -300,63 +353,95 @@ export default function Wallets({ showToast }) {
         </form>
 
         {/* Form Transfer Antar Dompet */}
-        <form onSubmit={handleTransfer} className="bg-white dark:bg-slate-800 rounded-xl p-5 shadow space-y-3">
+        <form
+          onSubmit={handleTransfer}
+          className="bg-white dark:bg-slate-800 rounded-xl p-5 shadow space-y-3"
+        >
           <h2 className="font-bold text-lg">Transfer Antar Dompet</h2>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="t-src" className="block text-xs font-medium mb-1">Dompet Asal</label>
+              <label htmlFor="t-src" className="block text-xs font-medium mb-1">
+                Dompet Asal
+              </label>
               <select
                 id="t-src"
                 required
                 value={transfer.source_wallet_id}
-                onChange={(e) => setTransfer({ ...transfer, source_wallet_id: e.target.value })}
+                onChange={(e) =>
+                  setTransfer({ ...transfer, source_wallet_id: e.target.value })
+                }
                 className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm"
               >
                 <option value="">Pilih asal...</option>
                 {wallets.map((w) => (
-                  <option key={w.id} value={w.id}>{w.name}</option>
+                  <option key={w.id} value={w.id}>
+                    {w.name}
+                  </option>
                 ))}
               </select>
             </div>
             <div>
-              <label htmlFor="t-dst" className="block text-xs font-medium mb-1">Dompet Tujuan</label>
+              <label htmlFor="t-dst" className="block text-xs font-medium mb-1">
+                Dompet Tujuan
+              </label>
               <select
                 id="t-dst"
                 required
                 value={transfer.destination_wallet_id}
-                onChange={(e) => setTransfer({ ...transfer, destination_wallet_id: e.target.value })}
+                onChange={(e) =>
+                  setTransfer({
+                    ...transfer,
+                    destination_wallet_id: e.target.value,
+                  })
+                }
                 className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm"
               >
                 <option value="">Pilih tujuan...</option>
                 {wallets.map((w) => (
-                  <option key={w.id} value={w.id}>{w.name}</option>
+                  <option key={w.id} value={w.id}>
+                    {w.name}
+                  </option>
                 ))}
               </select>
             </div>
           </div>
           <div>
-            <label htmlFor="t-amount" className="block text-xs font-medium mb-1">Nominal (IDR)</label>
+            <label
+              htmlFor="t-amount"
+              className="block text-xs font-medium mb-1"
+            >
+              Nominal (IDR)
+            </label>
             <input
               id="t-amount"
               type="number"
               min="1"
               required
               value={transfer.amount}
-              onChange={(e) => setTransfer({ ...transfer, amount: e.target.value })}
+              onChange={(e) =>
+                setTransfer({ ...transfer, amount: e.target.value })
+              }
               className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label htmlFor="t-desc" className="block text-xs font-medium mb-1">Keterangan</label>
+            <label htmlFor="t-desc" className="block text-xs font-medium mb-1">
+              Keterangan
+            </label>
             <input
               id="t-desc"
               value={transfer.description}
-              onChange={(e) => setTransfer({ ...transfer, description: e.target.value })}
+              onChange={(e) =>
+                setTransfer({ ...transfer, description: e.target.value })
+              }
               placeholder="Misal: Top up e-wallet"
               className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm"
             />
           </div>
-          <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+          <button
+            type="submit"
+            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium"
+          >
             Transfer Sekarang
           </button>
         </form>

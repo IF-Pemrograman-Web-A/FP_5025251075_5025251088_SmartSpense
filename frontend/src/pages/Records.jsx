@@ -48,7 +48,7 @@ export default function Records({ showToast }) {
     try {
       const { search, ...apiFilters } = filters;
       const params = Object.fromEntries(
-        Object.entries(apiFilters).filter(([, v]) => v !== "")
+        Object.entries(apiFilters).filter(([, v]) => v !== ""),
       );
       const res = await api.get("/transactions", {
         params: { ...params, per_page: 50 },
@@ -62,8 +62,16 @@ export default function Records({ showToast }) {
   };
 
   const [defaultWallet, setDefaultWallet] = useState("");
-  useEffect(() => { api.get("/settings").then((r) => setDefaultWallet(r.data.data?.default_wallet_id || "")).catch(() => {}); }, []);
-  useEffect(() => { if (defaultWallet && !form.wallet_id) setForm((f) => ({ ...f, wallet_id: defaultWallet })); }, [defaultWallet, form.wallet_id]);
+  useEffect(() => {
+    api
+      .get("/settings")
+      .then((r) => setDefaultWallet(r.data.data?.default_wallet_id || ""))
+      .catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (defaultWallet && !form.wallet_id)
+      setForm((f) => ({ ...f, wallet_id: defaultWallet }));
+  }, [defaultWallet, form.wallet_id]);
 
   useEffect(() => {
     fetchMeta();
@@ -103,7 +111,10 @@ export default function Records({ showToast }) {
 
     if (!navigator.onLine) {
       await queueOfflineTransaction(payload);
-      showToast("Offline: Transaksi disimpan ke IndexedDB untuk disinkronkan.", "success");
+      showToast(
+        "Offline: Transaksi disimpan ke IndexedDB untuk disinkronkan.",
+        "success",
+      );
       resetForm();
       return;
     }
@@ -131,7 +142,10 @@ export default function Records({ showToast }) {
       resetForm();
       fetchRecords();
     } catch (err) {
-      showToast(err.response?.data?.message || "Gagal menyimpan transaksi.", "error");
+      showToast(
+        err.response?.data?.message || "Gagal menyimpan transaksi.",
+        "error",
+      );
     }
   };
 
@@ -142,7 +156,10 @@ export default function Records({ showToast }) {
       setDeleteTarget(null);
       fetchRecords();
     } catch (err) {
-      showToast(err.response?.data?.message || "Gagal menghapus transaksi.", "error");
+      showToast(
+        err.response?.data?.message || "Gagal menghapus transaksi.",
+        "error",
+      );
     }
   };
 
@@ -151,7 +168,7 @@ export default function Records({ showToast }) {
 
   const filteredCategories = categories.filter((c) => c.type === form.type);
   const visibleRecords = records.filter((r) =>
-    (r.description || "").toLowerCase().includes(filters.search.toLowerCase())
+    (r.description || "").toLowerCase().includes(filters.search.toLowerCase()),
   );
 
   return (
@@ -159,15 +176,24 @@ export default function Records({ showToast }) {
       <h1 className="text-2xl font-bold">Catatan Transaksi (Records)</h1>
 
       {/* Form Tambah/Edit Transaksi */}
-      <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-800 rounded-xl p-5 shadow space-y-4">
-        <h2 className="font-bold text-lg">{editingId ? "Edit Transaksi" : "Tambah Transaksi"}</h2>
+      <form
+        onSubmit={handleSubmit}
+        className="bg-white dark:bg-slate-800 rounded-xl p-5 shadow space-y-4"
+      >
+        <h2 className="font-bold text-lg">
+          {editingId ? "Edit Transaksi" : "Tambah Transaksi"}
+        </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <div>
-            <label htmlFor="tx-type" className="block text-xs font-medium mb-1">Jenis</label>
+            <label htmlFor="tx-type" className="block text-xs font-medium mb-1">
+              Jenis
+            </label>
             <select
               id="tx-type"
               value={form.type}
-              onChange={(e) => setForm({ ...form, type: e.target.value, category_id: "" })}
+              onChange={(e) =>
+                setForm({ ...form, type: e.target.value, category_id: "" })
+              }
               className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm"
             >
               <option value="expense">Pengeluaran (Expense)</option>
@@ -175,7 +201,12 @@ export default function Records({ showToast }) {
             </select>
           </div>
           <div>
-            <label htmlFor="tx-amount" className="block text-xs font-medium mb-1">Nominal (IDR)</label>
+            <label
+              htmlFor="tx-amount"
+              className="block text-xs font-medium mb-1"
+            >
+              Nominal (IDR)
+            </label>
             <input
               id="tx-amount"
               type="number"
@@ -187,7 +218,12 @@ export default function Records({ showToast }) {
             />
           </div>
           <div>
-            <label htmlFor="tx-wallet" className="block text-xs font-medium mb-1">Dompet</label>
+            <label
+              htmlFor="tx-wallet"
+              className="block text-xs font-medium mb-1"
+            >
+              Dompet
+            </label>
             <select
               id="tx-wallet"
               required
@@ -197,38 +233,58 @@ export default function Records({ showToast }) {
             >
               <option value="">Pilih dompet...</option>
               {wallets.map((w) => (
-                <option key={w.id} value={w.id}>{w.name}</option>
+                <option key={w.id} value={w.id}>
+                  {w.name}
+                </option>
               ))}
             </select>
           </div>
           <div>
-            <label htmlFor="tx-category" className="block text-xs font-medium mb-1">Kategori</label>
+            <label
+              htmlFor="tx-category"
+              className="block text-xs font-medium mb-1"
+            >
+              Kategori
+            </label>
             <select
               id="tx-category"
               required
               value={form.category_id}
-              onChange={(e) => setForm({ ...form, category_id: e.target.value })}
+              onChange={(e) =>
+                setForm({ ...form, category_id: e.target.value })
+              }
               className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm"
             >
               <option value="">Pilih kategori...</option>
               {filteredCategories.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
               ))}
             </select>
           </div>
           <div>
-            <label htmlFor="tx-date" className="block text-xs font-medium mb-1">Tanggal</label>
+            <label htmlFor="tx-date" className="block text-xs font-medium mb-1">
+              Tanggal
+            </label>
             <input
               id="tx-date"
               type="date"
               required
               value={form.transaction_date}
-              onChange={(e) => setForm({ ...form, transaction_date: e.target.value })}
+              onChange={(e) =>
+                setForm({ ...form, transaction_date: e.target.value })
+              }
               className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label htmlFor="tx-receipt" className="block text-xs font-medium mb-1">Foto Struk (Opsional, maks 5MB)</label>
+            <label
+              htmlFor="tx-receipt"
+              className="block text-xs font-medium mb-1"
+            >
+              Foto Struk (Opsional, maks 5MB)
+            </label>
             <input
               id="tx-receipt"
               type="file"
@@ -240,7 +296,9 @@ export default function Records({ showToast }) {
         </div>
 
         <div>
-          <label htmlFor="tx-desc" className="block text-xs font-medium mb-1">Keterangan</label>
+          <label htmlFor="tx-desc" className="block text-xs font-medium mb-1">
+            Keterangan
+          </label>
           <input
             id="tx-desc"
             value={form.description}
@@ -251,7 +309,10 @@ export default function Records({ showToast }) {
         </div>
 
         <div className="flex gap-2">
-          <button type="submit" className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-lg text-sm font-semibold">
+          <button
+            type="submit"
+            className="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 rounded-lg text-sm font-semibold"
+          >
             {editingId ? "Simpan Perubahan" : "Catat Transaksi"}
           </button>
           {editingId && (
@@ -267,7 +328,10 @@ export default function Records({ showToast }) {
       </form>
 
       {/* Filter per Dompet, Jenis, Rentang Tanggal & Search */}
-      <section aria-label="Filter transaksi" className="bg-white dark:bg-slate-800 rounded-xl p-4 shadow grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <section
+        aria-label="Filter transaksi"
+        className="bg-white dark:bg-slate-800 rounded-xl p-4 shadow grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"
+      >
         <input
           type="search"
           aria-label="Cari keterangan"
@@ -279,11 +343,17 @@ export default function Records({ showToast }) {
         <select
           aria-label="Filter dompet"
           value={filters.wallet_id}
-          onChange={(e) => setFilters({ ...filters, wallet_id: e.target.value })}
+          onChange={(e) =>
+            setFilters({ ...filters, wallet_id: e.target.value })
+          }
           className="rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm"
         >
           <option value="">Semua Dompet</option>
-          {wallets.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+          {wallets.map((w) => (
+            <option key={w.id} value={w.id}>
+              {w.name}
+            </option>
+          ))}
         </select>
         <select
           aria-label="Filter jenis transaksi"
@@ -300,7 +370,9 @@ export default function Records({ showToast }) {
           type="date"
           aria-label="Tanggal mulai"
           value={filters.start_date}
-          onChange={(e) => setFilters({ ...filters, start_date: e.target.value })}
+          onChange={(e) =>
+            setFilters({ ...filters, start_date: e.target.value })
+          }
           className="rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-sm"
         />
         <input
@@ -316,28 +388,40 @@ export default function Records({ showToast }) {
       {loading ? (
         <p className="text-sm text-slate-500">Memuat riwayat transaksi...</p>
       ) : visibleRecords.length === 0 ? (
-        <p className="text-sm text-slate-500">Belum ada transaksi yang sesuai filter.</p>
+        <p className="text-sm text-slate-500">
+          Belum ada transaksi yang sesuai filter.
+        </p>
       ) : (
         <div className="space-y-2">
           {visibleRecords.map((tx) => (
-            <article key={tx.id} className="bg-white dark:bg-slate-800 rounded-xl p-4 shadow flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <article
+              key={tx.id}
+              className="bg-white dark:bg-slate-800 rounded-xl p-4 shadow flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+            >
               <div>
-                <p className="font-semibold">{tx.description || tx.category?.name || "Transaksi"}</p>
+                <p className="font-semibold">
+                  {tx.description || tx.category?.name || "Transaksi"}
+                </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {formatDate(tx.transaction_date)} • {getWalletName(tx.wallet_id)} • {tx.category?.name || tx.type}
+                  {formatDate(tx.transaction_date)} •{" "}
+                  {getWalletName(tx.wallet_id)} • {tx.category?.name || tx.type}
                 </p>
               </div>
               <div className="flex items-center gap-4">
                 <span
                   className={`font-bold ${
                     tx.type === "income"
-                      ? "text-emerald-600"
+                      ? "text-emerald-700 dark:text-emerald-400"
                       : tx.type === "transfer"
-                      ? "text-blue-500"
-                      : "text-red-500"
+                        ? "text-blue-700 dark:text-blue-400"
+                        : "text-red-600 dark:text-red-400"
                   }`}
                 >
-                  {tx.type === "income" ? "+" : tx.type === "expense" ? "-" : ""}
+                  {tx.type === "income"
+                    ? "+"
+                    : tx.type === "expense"
+                      ? "-"
+                      : ""}
                   {formatRupiah(tx.amount)}
                 </span>
                 {tx.type !== "transfer" && (
@@ -350,7 +434,10 @@ export default function Records({ showToast }) {
                         amount: tx.amount,
                         wallet_id: tx.wallet_id,
                         category_id: tx.category_id || "",
-                        transaction_date: (tx.transaction_date || "").slice(0, 10),
+                        transaction_date: (tx.transaction_date || "").slice(
+                          0,
+                          10,
+                        ),
                         description: tx.description || "",
                       });
                     }}

@@ -13,7 +13,13 @@ import {
   CartesianGrid,
   Legend,
 } from "recharts";
-import { Wallet, TrendingUp, TrendingDown, Plus, ArrowRight } from "lucide-react";
+import {
+  Wallet,
+  TrendingUp,
+  TrendingDown,
+  Plus,
+  ArrowRight,
+} from "lucide-react";
 import api from "../services/api";
 import { formatDate, formatRupiah } from "../utils/format";
 
@@ -47,7 +53,8 @@ function getTransactionMeta(tx) {
   if (isPositive) {
     return {
       colorClass: "text-emerald-700 dark:text-emerald-400",
-      badgeClass: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300",
+      badgeClass:
+        "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300",
       sign: "+",
       label: tx.type === "adjustment" ? "Penyesuaian (+)" : "Pemasukan",
     };
@@ -56,7 +63,8 @@ function getTransactionMeta(tx) {
   if (tx.type === "transfer") {
     return {
       colorClass: "text-blue-700 dark:text-blue-400",
-      badgeClass: "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300",
+      badgeClass:
+        "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300",
       sign: "",
       label: "Transfer",
     };
@@ -93,7 +101,11 @@ export default function Dashboard({ showToast }) {
         ]);
 
         setSummary(
-          sumRes.data.data || { total_balance: 0, total_income: 0, total_expense: 0 }
+          sumRes.data.data || {
+            total_balance: 0,
+            total_income: 0,
+            total_expense: 0,
+          },
         );
         setBreakdown(brkRes.data.data || []);
         setMonthly(monRes.data.data || []);
@@ -114,7 +126,10 @@ export default function Dashboard({ showToast }) {
         <div className="h-8 w-56 bg-slate-200 dark:bg-slate-700 rounded animate-pulse" />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-28 bg-slate-200 dark:bg-slate-700 rounded-xl animate-pulse" />
+            <div
+              key={i}
+              className="h-28 bg-slate-200 dark:bg-slate-700 rounded-xl animate-pulse"
+            />
           ))}
         </div>
       </div>
@@ -135,7 +150,7 @@ export default function Dashboard({ showToast }) {
         </div>
         <Link
           to="/records"
-          className="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm transition-colors"
+          className="inline-flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm transition-colors"
         >
           <Plus size={16} aria-hidden="true" />
           <span>Tambah Transaksi</span>
@@ -143,7 +158,10 @@ export default function Dashboard({ showToast }) {
       </div>
 
       {/* Kartu Ringkasan Angka */}
-      <section aria-label="Ringkasan keuangan" className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <section
+        aria-label="Ringkasan keuangan"
+        className="grid grid-cols-1 md:grid-cols-3 gap-4"
+      >
         <article className="bg-white dark:bg-slate-800 rounded-xl p-5 shadow-sm border border-slate-100 dark:border-slate-700">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-slate-600 dark:text-slate-300">
@@ -197,7 +215,10 @@ export default function Dashboard({ showToast }) {
       </section>
 
       {/* Grafik Pengeluaran per Kategori & Pemasukan vs Pengeluaran */}
-      <section aria-label="Grafik keuangan" className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <section
+        aria-label="Grafik keuangan"
+        className="grid grid-cols-1 lg:grid-cols-2 gap-6"
+      >
         <div className="bg-white dark:bg-slate-800 rounded-xl p-5 shadow-sm border border-slate-100 dark:border-slate-700">
           <h2 className="text-base font-bold text-slate-900 dark:text-white mb-4">
             Pengeluaran per Kategori
@@ -253,7 +274,11 @@ export default function Dashboard({ showToast }) {
                   data={monthly}
                   margin={{ top: 10, right: 16, left: 10, bottom: 5 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="#e2e8f0"
+                    vertical={false}
+                  />
                   <XAxis dataKey="period" tick={{ fontSize: 12 }} />
                   <YAxis
                     tickFormatter={formatCompactRupiah}

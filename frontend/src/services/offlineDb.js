@@ -8,7 +8,10 @@ function openDb() {
     const req = indexedDB.open(DB_NAME, 1);
     req.onupgradeneeded = () => {
       if (!req.result.objectStoreNames.contains(STORE_NAME)) {
-        req.result.createObjectStore(STORE_NAME, { keyPath: "local_id", autoIncrement: true });
+        req.result.createObjectStore(STORE_NAME, {
+          keyPath: "local_id",
+          autoIncrement: true,
+        });
       }
     };
     req.onsuccess = () => resolve(req.result);
@@ -26,7 +29,17 @@ export async function queueOfflineTransaction(payload) {
   });
 }
 
-export async function syncOfflineTransactions() {
+let syncing = null;
+
+// satu sinkronisasi dalam satu waktu agar transaksi tidak dobel
+export function syncOfflineTransactions() {
+  syncing ||= runSync().finally(() => {
+    syncing = null;
+  });
+  return syncing;
+}
+
+async function runSync() {
   const db = await openDb();
   const items = await new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, "readonly");

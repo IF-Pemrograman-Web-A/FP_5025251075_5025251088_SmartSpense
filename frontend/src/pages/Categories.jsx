@@ -96,7 +96,7 @@ export default function Categories({ showToast }) {
           />
         </div>
         <div className="flex gap-2">
-          <button type="submit" className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-4 rounded-lg text-sm font-medium">
+          <button type="submit" className="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white py-2 px-4 rounded-lg text-sm font-medium">
             {editingId ? "Update" : "Tambah"}
           </button>
           {editingId && (
@@ -121,7 +121,7 @@ export default function Categories({ showToast }) {
                 <span className="text-2xl" aria-hidden="true">{c.icon || "🏷️"}</span>
                 <div>
                   <p className="font-semibold">{c.name}</p>
-                  <span className={`text-xs font-medium ${c.type === "income" ? "text-emerald-600" : "text-red-500"}`}>
+                  <span className={`text-xs font-medium ${c.type === "income" ? "text-emerald-700 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
                     {c.type}
                   </span>
                 </div>

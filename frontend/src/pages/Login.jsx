@@ -29,7 +29,7 @@ export default function Login({ showToast }) {
           form.email,
           form.password,
           form.confirm,
-          form.initial_balance
+          form.initial_balance,
         );
         showToast("Registrasi berhasil!", "success");
       } else {
@@ -40,7 +40,10 @@ export default function Login({ showToast }) {
     } catch (err) {
       const errors = err.response?.data?.errors;
       const firstError = errors ? Object.values(errors).flat()[0] : null;
-      showToast(firstError || err.response?.data?.message || "Autentikasi gagal.", "error");
+      showToast(
+        firstError || err.response?.data?.message || "Autentikasi gagal.",
+        "error",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -53,13 +56,18 @@ export default function Login({ showToast }) {
           SmartSpense
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-300 mb-6">
-          {isRegister ? "Buat akun baru untuk mulai mencatat keuangan." : "Masuk ke akun Anda."}
+          {isRegister
+            ? "Buat akun baru untuk mulai mencatat keuangan."
+            : "Masuk ke akun Anda."}
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {isRegister && (
             <div>
-              <label htmlFor="name" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+              <label
+                htmlFor="name"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+              >
                 Nama Lengkap
               </label>
               <input
@@ -74,7 +82,10 @@ export default function Login({ showToast }) {
           )}
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+            <label
+              htmlFor="email"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+            >
               Email
             </label>
             <input
@@ -88,7 +99,10 @@ export default function Login({ showToast }) {
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+            <label
+              htmlFor="password"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+            >
               Password (minimal 8 karakter)
             </label>
             <input
@@ -105,7 +119,10 @@ export default function Login({ showToast }) {
           {isRegister && (
             <>
               <div>
-                <label htmlFor="confirm" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+                <label
+                  htmlFor="confirm"
+                  className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+                >
                   Konfirmasi Password
                 </label>
                 <input
@@ -114,13 +131,18 @@ export default function Login({ showToast }) {
                   required
                   minLength={8}
                   value={form.confirm}
-                  onChange={(e) => setForm({ ...form, confirm: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, confirm: e.target.value })
+                  }
                   className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-slate-900 dark:text-white"
                 />
               </div>
 
               <div>
-                <label htmlFor="initial_balance" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+                <label
+                  htmlFor="initial_balance"
+                  className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+                >
                   Saldo Awal Dompet Cash (IDR)
                 </label>
                 <input
@@ -128,7 +150,9 @@ export default function Login({ showToast }) {
                   type="number"
                   min="0"
                   value={form.initial_balance}
-                  onChange={(e) => setForm({ ...form, initial_balance: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, initial_balance: e.target.value })
+                  }
                   className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-slate-900 dark:text-white"
                 />
               </div>
@@ -138,19 +162,26 @@ export default function Login({ showToast }) {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg disabled:opacity-50"
+            className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-lg disabled:opacity-50"
           >
             {submitting ? "Memproses..." : isRegister ? "Daftar" : "Masuk"}
           </button>
         </form>
-        <a href="/forgot-password" className="block text-center text-sm underline my-2">Lupa password?</a>
+        <a
+          href="/forgot-password"
+          className="block text-center text-sm underline my-2"
+        >
+          Lupa password?
+        </a>
 
         <button
           type="button"
           onClick={() => setIsRegister(!isRegister)}
           className="mt-4 w-full text-sm text-emerald-700 dark:text-emerald-400 hover:underline"
         >
-          {isRegister ? "Sudah punya akun? Masuk di sini" : "Belum punya akun? Daftar di sini"}
+          {isRegister
+            ? "Sudah punya akun? Masuk di sini"
+            : "Belum punya akun? Daftar di sini"}
         </button>
       </section>
     </main>

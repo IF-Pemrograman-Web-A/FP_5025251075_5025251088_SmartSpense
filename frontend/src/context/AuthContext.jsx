@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import api from "../services/api";
+import api, { clearCache } from "../services/api";
 
 const AuthContext = createContext();
 
@@ -24,8 +24,8 @@ export function AuthProvider({ children }) {
         walletRes.data.data?.items ||
         (Array.isArray(walletRes.data.data) ? walletRes.data.data : []);
       setHasWallet(wallets.length > 0);
-    } catch {
-      localStorage.removeItem("token");
+    } catch (error) {
+      if (error.response?.status === 401) localStorage.removeItem("token");
       setUser(null);
     } finally {
       setLoading(false);
@@ -37,6 +37,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = async (email, password) => {
+    clearCache();
     const res = await api.post("/login", { email, password });
     const token = res.data.token || res.data.data?.token;
     localStorage.setItem("token", token);
@@ -48,8 +49,9 @@ export function AuthProvider({ children }) {
     email,
     password,
     password_confirmation,
-    initial_balance = 0
+    initial_balance = 0,
   ) => {
+    clearCache();
     const res = await api.post("/register", {
       name,
       email,
@@ -67,13 +69,22 @@ export function AuthProvider({ children }) {
       await api.post("/logout");
     } finally {
       localStorage.removeItem("token");
+      clearCache();
       setUser(null);
     }
   };
 
   return (
     <AuthContext.Provider
-      value={{ user, hasWallet, setHasWallet, loading, login, register, logout }}
+      value={{
+        user,
+        hasWallet,
+        setHasWallet,
+        loading,
+        login,
+        register,
+        logout,
+      }}
     >
       {children}
     </AuthContext.Provider>

@@ -16,7 +16,7 @@ const box = "bg-white dark:bg-slate-800 rounded-xl p-4 shadow space-y-3";
 const inp =
   "w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm";
 const btn =
-  "bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-4 rounded-lg text-sm font-medium";
+  "bg-emerald-700 hover:bg-emerald-800 text-white py-2 px-4 rounded-lg text-sm font-medium";
 const grid = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3";
 const names = {
   total_income: "Total pemasukan",
@@ -403,7 +403,7 @@ function Crud({ path, title, fields, showToast, toggle }) {
                   {r.category?.name} · {label(r.period || r.frequency)}
                 </p>
               </div>
-              <p className="font-bold text-emerald-600">
+              <p className="font-bold text-emerald-700 dark:text-emerald-400">
                 {formatRupiah(r.amount)}
               </p>
             </div>
