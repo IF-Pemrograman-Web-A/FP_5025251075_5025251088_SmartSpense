@@ -15,9 +15,9 @@ Departemen Teknik Informatika, Institut Teknologi Sepuluh Nopember (ITS)
 
 ## Tautan Pengumpulan
 
-- **Production URL (HTTPS — Render):** `[ISI_URL_PRODUCTION_RENDER]`
-- **Base API URL (HTTPS):** `[ISI_URL_PRODUCTION_RENDER]/api/v1`
-- **Video Demo (≤ 5 menit):** `[ISI_LINK_VIDEO_DEMO]`
+- **Production URL (HTTPS — Render):** -
+- **Base API URL (HTTPS):** -
+- **Video Demo (≤ 5 menit):** https://drive.google.com/file/d/1mdgWK59qPBBvWSRpL5ZKt_o-V-wcED0W/view?usp=sharing
 - **Laporan Proyek Akhir (PDF):** [`docs/Laporan_SmartSpense.pdf`](docs/Laporan_SmartSpense.pdf)
 - **Database Dump:** [`docs/schema.sql`](docs/schema.sql) & [`docs/seed.sql`](docs/seed.sql)
 - **Koleksi Postman (68 Endpoints):** [`docs/SmartSpense.postman_collection.json`](docs/SmartSpense.postman_collection.json)
