@@ -4,6 +4,7 @@ namespace App\Services\Budget;
 
 use App\Models\Budget;
 use App\Models\Category;
+use App\Models\Notification;
 use App\Models\Transaction;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -33,10 +34,14 @@ class BudgetService
     {
         $this->validateCategory($userId, (int) $data['category_id']);
 
-        return Budget::create([
+        $budget = Budget::create([
             ...$data,
             'user_id' => $userId,
         ])->load('category');
+
+        $this->checkAndNotify($userId, (int) $budget->category_id);
+
+        return $budget;
     }
 
     public function getById(int $userId, int $budgetId): Budget
@@ -49,7 +54,7 @@ class BudgetService
 
     public function update(int $userId, int $budgetId, array $data): Budget
     {
-        return DB::transaction(function () use ($userId, $budgetId, $data) {
+        $budget = DB::transaction(function () use ($userId, $budgetId, $data) {
             $budget = Budget::query()
                 ->where('user_id', $userId)
                 ->lockForUpdate()
@@ -91,6 +96,10 @@ class BudgetService
 
             return $budget->fresh('category');
         });
+
+        $this->checkAndNotify($userId, (int) $budget->category_id);
+
+        return $budget;
     }
 
     public function delete(int $userId, int $budgetId): void
@@ -143,8 +152,8 @@ class BudgetService
             ->where('type', 'expense')
             ->where('category_id', $budget->category_id)
             ->whereBetween('transaction_date', [
-                $periodStart->startOfDay(),
-                $periodEnd->endOfDay(),
+                $periodStart->copy()->startOfDay(),
+                $periodEnd->copy()->endOfDay(),
             ])
             ->whereHas('wallet', fn (Builder $query) =>
                 $query->where('user_id', $userId)
@@ -155,14 +164,27 @@ class BudgetService
         $remaining = $amount - $spent;
         $percentage = $amount > 0 ? ($spent / $amount) * 100 : 0;
 
+        $status = 'safe';
+        if ($spent > $amount) {
+            $status = 'exceeded';
+        } elseif ($percentage >= 100) {
+            $status = 'limit_reached';
+        } elseif ($percentage >= 80) {
+            $status = 'warning';
+        } elseif ($percentage >= 50) {
+            $status = 'notice';
+        }
+
         return [
             'budget_id' => $budget->id,
             'budget_name' => $budget->name,
+            'category_id' => $budget->category_id,
             'budget_amount' => $budget->amount,
             'spent' => number_format($spent, 2, '.', ''),
             'remaining' => number_format($remaining, 2, '.', ''),
             'percentage' => round($percentage, 2),
             'is_exceeded' => $spent > $amount,
+            'status' => $status,
             'period_start' => $periodStart->toDateString(),
             'period_end' => $periodEnd->toDateString(),
         ];
@@ -173,6 +195,7 @@ class BudgetService
         $budgets = Budget::query()
             ->where('user_id', $userId)
             ->with('category')
+            ->orderByDesc('created_at')
             ->get();
 
         $items = $budgets->map(function (Budget $budget) use ($userId) {
@@ -184,17 +207,99 @@ class BudgetService
 
         $totalBudget = $budgets->sum(fn ($budget) => (float) $budget->amount);
         $totalSpent = $items->sum(fn ($item) => (float) $item['progress']['spent']);
+        $totalRemaining = $totalBudget - $totalSpent;
+        $overallPct = $totalBudget > 0 ? round(($totalSpent / $totalBudget) * 100, 2) : 0;
 
         return [
             'total_budgets' => $budgets->count(),
             'total_budget_amount' => number_format($totalBudget, 2, '.', ''),
             'total_spent' => number_format($totalSpent, 2, '.', ''),
-            'total_remaining' => number_format($totalBudget - $totalSpent, 2, '.', ''),
+            'total_remaining' => number_format($totalRemaining, 2, '.', ''),
+            'usage_percentage' => $overallPct,
             'budgets' => $items->map(fn ($item) => [
                 'budget' => $item['budget'],
                 'progress' => $item['progress'],
             ])->values(),
         ];
+    }
+
+    /**
+     * Cek semua budget aktif user (atau khusus kategori tertentu) dan
+     * buat notifikasi otomatis di threshold 50%, 80%, 100%, dan exceeded.
+     */
+    public function checkAndNotify(int $userId, ?int $categoryId = null): void
+    {
+        $budgets = Budget::query()
+            ->where('user_id', $userId)
+            ->when($categoryId !== null, fn (Builder $q) => $q->where('category_id', $categoryId))
+            ->with('category')
+            ->get();
+
+        foreach ($budgets as $budget) {
+            $progress = $this->getProgress($userId, $budget->id);
+            $percentage = (float) $progress['percentage'];
+            $isExceeded = (bool) $progress['is_exceeded'];
+
+            $customThresholds = $budget->alert_thresholds;
+            $thresholds = (is_array($customThresholds) && !empty($customThresholds))
+                ? array_values(array_unique(array_map('intval', $customThresholds)))
+                : [50, 80, 100];
+            sort($thresholds);
+
+            $triggeredLabel = null;
+            $notifType = 'budget_warning';
+            $title = '';
+            $message = '';
+
+            $spentFmt = 'Rp ' . number_format((float) $progress['spent'], 0, ',', '.');
+            $limitFmt = 'Rp ' . number_format((float) $budget->amount, 0, ',', '.');
+            $catName = $budget->category?->name ?? 'Kategori';
+            $periodTag = "({$progress['period_start']} s/d {$progress['period_end']})";
+
+            if ($isExceeded) {
+                $triggeredLabel = 'Melebihi 100%';
+                $notifType = 'budget_exceeded';
+                $title = "Budget {$budget->name} Terlampaui!";
+                $message = "Pengeluaran {$catName} mencapai {$spentFmt} ({$percentage}%) dari batas {$limitFmt} {$periodTag}.";
+            } else {
+                $highestHit = null;
+                foreach ($thresholds as $t) {
+                    if ($percentage >= $t) {
+                        $highestHit = $t;
+                    }
+                }
+                if ($highestHit !== null) {
+                    $triggeredLabel = "{$highestHit}%";
+                    $notifType = $highestHit >= 100 ? 'budget_exceeded' : 'budget_warning';
+                    $title = $highestHit >= 100
+                        ? "Budget {$budget->name} Mencapai 100%"
+                        : "Peringatan Budget {$budget->name} ({$highestHit}%)";
+                    $message = "Pengeluaran {$catName} telah mencapai {$spentFmt} ({$percentage}%) dari {$limitFmt} {$periodTag}.";
+                }
+            }
+
+            if ($triggeredLabel === null) {
+                continue;
+            }
+
+            $alreadyExists = Notification::query()
+                ->where('user_id', $userId)
+                ->where('budget_id', $budget->id)
+                ->where('title', $title)
+                ->where('message', 'like', "%{$periodTag}%")
+                ->exists();
+
+            if (!$alreadyExists) {
+                Notification::create([
+                    'user_id' => $userId,
+                    'budget_id' => $budget->id,
+                    'title' => $title,
+                    'message' => $message,
+                    'type' => $notifType,
+                    'is_read' => false,
+                ]);
+            }
+        }
     }
 
     private function validateCategory(int $userId, int $categoryId): void

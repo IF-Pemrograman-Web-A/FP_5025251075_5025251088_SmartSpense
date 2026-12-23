@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from "recharts";
 import api from "../services/api";
-import { formatRupiah } from "../utils/format";
+import { formatDate, formatRupiah } from "../utils/format";
 import ConfirmModal from "../components/ConfirmModal";
 import AppIcon from "../components/AppIcon";
 
@@ -16,12 +26,19 @@ const WALLET_TABS = [
 ];
 
 export default function Wallets({ showToast }) {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [wallets, setWallets] = useState([]);
   const [activeTab, setActiveTab] = useState("all");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+
+  // Wallet detail modal
+  const [detailWallet, setDetailWallet] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailHistory, setDetailHistory] = useState([]);
+  const [detailTx, setDetailTx] = useState([]);
 
   const [form, setForm] = useState({
     name: "",
@@ -42,17 +59,61 @@ export default function Wallets({ showToast }) {
     setLoading(true);
     try {
       const res = await api.get("/wallets", { params: { per_page: 100 } });
-      setWallets(res.data.data?.items || []);
+      const items = res.data.data?.items || [];
+      setWallets(items);
+      return items;
     } catch {
       showToast("Gagal memuat daftar dompet.", "error");
+      return [];
     } finally {
       setLoading(false);
     }
   };
 
+  const openDetail = async (wallet) => {
+    setDetailWallet(wallet);
+    setDetailLoading(true);
+    setDetailHistory([]);
+    setDetailTx([]);
+    try {
+      const [hRes, txRes] = await Promise.all([
+        api.get(`/wallets/${wallet.id}/balance-history`),
+        api.get(`/wallets/${wallet.id}/transactions`, {
+          params: { per_page: 20 },
+        }),
+      ]);
+      const hList = hRes.data.data?.history || [];
+      setDetailHistory(
+        hList.map((h) => ({
+          date: formatDate(h.transaction_date),
+          balance: Number(h.balance_after) || 0,
+        })),
+      );
+      setDetailTx(txRes.data.data?.items || []);
+    } catch {
+      showToast("Gagal memuat detail dompet.", "error");
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
   useEffect(() => {
-    fetchWallets();
+    fetchWallets().then((items) => {
+      const detailId = searchParams.get("detail");
+      if (detailId) {
+        const found = items.find((w) => String(w.id) === String(detailId));
+        if (found) openDetail(found);
+      }
+    });
   }, []);
+
+  const closeDetail = () => {
+    setDetailWallet(null);
+    if (searchParams.has("detail")) {
+      searchParams.delete("detail");
+      setSearchParams(searchParams, { replace: true });
+    }
+  };
 
   const handleTabChange = (tab) => {
     setActiveTab(tab);
@@ -129,6 +190,7 @@ export default function Wallets({ showToast }) {
     try {
       await api.delete(`/wallets/${deleteTarget.id}`);
       showToast("Dompet berhasil dihapus/diarsipkan.", "success");
+      if (detailWallet?.id === deleteTarget.id) closeDetail();
       setDeleteTarget(null);
       fetchWallets();
     } catch (err) {
@@ -147,7 +209,13 @@ export default function Wallets({ showToast }) {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Manajemen Dompet (Wallets)</h1>
+      <div>
+        <h1 className="text-2xl font-bold">Manajemen Dompet (Wallets)</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          Klik kartu dompet untuk melihat grafik riwayat saldo dan daftar
+          transaksi.
+        </p>
+      </div>
 
       {/* Tabs & Search */}
       <div className="flex flex-col md:flex-row gap-3 justify-between">
@@ -195,19 +263,31 @@ export default function Wallets({ showToast }) {
           {filtered.map((w) => (
             <article
               key={w.id}
-              className="bg-white dark:bg-slate-800 rounded-xl p-4 shadow border-l-4"
+              role="button"
+              tabIndex={0}
+              onClick={() => openDetail(w)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  openDetail(w);
+                }
+              }}
+              className="bg-white dark:bg-slate-800 rounded-xl p-4 shadow hover:shadow-md transition-shadow cursor-pointer border-l-4"
               style={{ borderLeftColor: w.color || "#10b981" }}
             >
               <div className="flex justify-between items-start">
                 <div>
                   <span className="text-xs uppercase text-slate-500 dark:text-slate-400">
-                    {w.type}
+                    {w.type} {w.is_default ? "· Default" : ""}
                   </span>
-                  <h2 className="text-lg font-semibold">
+                  <h2 className="text-lg font-semibold flex items-center gap-1.5">
                     <AppIcon name={w.icon || "wallet"} size={18} /> {w.name}
                   </h2>
                 </div>
-                <div className="flex gap-2 text-xs">
+                <div
+                  className="flex gap-2 text-xs"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <button
                     type="button"
                     onClick={() => {
@@ -233,8 +313,11 @@ export default function Wallets({ showToast }) {
                   </button>
                 </div>
               </div>
-              <p className="mt-3 text-xl font-bold text-emerald-700 dark:text-emerald-400 dark:text-emerald-400">
+              <p className="mt-3 text-xl font-bold text-emerald-700 dark:text-emerald-400">
                 {formatRupiah(w.current_balance ?? w.initial_balance)}
+              </p>
+              <p className="text-[11px] text-slate-500 mt-1">
+                Saldo awal: {formatRupiah(w.initial_balance)}
               </p>
             </article>
           ))}
@@ -447,6 +530,137 @@ export default function Wallets({ showToast }) {
           </button>
         </form>
       </div>
+
+      {/* Modal Detail Dompet */}
+      {detailWallet && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={closeDetail}
+        >
+          <div
+            className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl max-w-3xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs uppercase text-slate-500">
+                  {detailWallet.type}
+                </p>
+                <h2 className="text-xl font-bold flex items-center gap-2">
+                  <AppIcon name={detailWallet.icon || "wallet"} size={22} />
+                  {detailWallet.name}
+                </h2>
+                <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-1">
+                  {formatRupiah(
+                    detailWallet.current_balance ??
+                      detailWallet.initial_balance,
+                  )}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={closeDetail}
+                className="text-sm px-3 py-1 rounded-lg border border-slate-300 dark:border-slate-600"
+              >
+                Tutup
+              </button>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <Link
+                to={`/records?wallet_id=${detailWallet.id}`}
+                className="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-lg text-xs font-medium"
+              >
+                Lihat Semua Transaksi di Records
+              </Link>
+            </div>
+
+            {detailLoading ? (
+              <p className="text-sm text-slate-500">Memuat riwayat saldo...</p>
+            ) : (
+              <>
+                <section className="space-y-2">
+                  <h3 className="font-semibold text-sm">
+                    Grafik Riwayat Saldo
+                  </h3>
+                  {detailHistory.length === 0 ? (
+                    <p className="text-xs text-slate-500">
+                      Belum ada riwayat perubahan saldo.
+                    </p>
+                  ) : (
+                    <div className="h-56">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <AreaChart data={detailHistory}>
+                          <CartesianGrid
+                            strokeDasharray="3 3"
+                            vertical={false}
+                          />
+                          <XAxis dataKey="date" tick={{ fontSize: 11 }} />
+                          <YAxis tick={{ fontSize: 11 }} width={80} />
+                          <Tooltip formatter={(v) => formatRupiah(v)} />
+                          <Area
+                            type="monotone"
+                            dataKey="balance"
+                            stroke={detailWallet.color || "#10b981"}
+                            fill={detailWallet.color || "#10b981"}
+                            fillOpacity={0.2}
+                          />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    </div>
+                  )}
+                </section>
+
+                <section className="space-y-2">
+                  <h3 className="font-semibold text-sm">
+                    Transaksi Terbaru ({detailTx.length})
+                  </h3>
+                  {detailTx.length === 0 ? (
+                    <p className="text-xs text-slate-500">
+                      Belum ada transaksi di dompet ini.
+                    </p>
+                  ) : (
+                    <ul className="divide-y divide-slate-200 dark:divide-slate-700">
+                      {detailTx.map((tx) => (
+                        <li
+                          key={tx.id}
+                          className="py-2 flex justify-between items-center text-xs"
+                        >
+                          <div>
+                            <p className="font-medium">
+                              {tx.description || tx.category?.name || tx.type}
+                            </p>
+                            <p className="text-slate-500">
+                              {formatDate(tx.transaction_date)} ·{" "}
+                              {tx.category?.name || tx.type}
+                            </p>
+                          </div>
+                          <span
+                            className={`font-bold ${
+                              tx.type === "income"
+                                ? "text-emerald-700 dark:text-emerald-400"
+                                : tx.type === "transfer"
+                                  ? "text-blue-700 dark:text-blue-400"
+                                  : "text-red-600 dark:text-red-400"
+                            }`}
+                          >
+                            {tx.type === "income"
+                              ? "+"
+                              : tx.type === "expense"
+                                ? "-"
+                                : ""}
+                            {formatRupiah(tx.amount)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
       <ConfirmModal
         open={!!deleteTarget}

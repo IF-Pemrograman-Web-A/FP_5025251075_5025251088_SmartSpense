@@ -19,7 +19,9 @@ class TransactionService
                 $query->where('user_id', $userId)
             )
             ->with([
+                'wallet',
                 'category',
+                'media',
                 'outgoingTransfer',
                 'incomingTransfer',
             ])
@@ -51,8 +53,36 @@ class TransactionService
                     $filters['end_date']
                 )
             )
-            ->orderByDesc('transaction_date')
-            ->orderByDesc('id')
+            ->when(
+                isset($filters['search']) && trim($filters['search']) !== '',
+                function ($query) use ($filters) {
+                    $term = '%' . trim($filters['search']) . '%';
+                    $query->where(function ($sub) use ($term) {
+                        $sub->where('description', 'like', $term)
+                            ->orWhereHas('category', fn ($cq) => $cq->where('name', 'like', $term))
+                            ->orWhereHas('wallet', fn ($wq) => $wq->where('name', 'like', $term));
+                    });
+                }
+            )
+            ->when(
+                isset($filters['min_amount']),
+                fn ($query) => $query->where('amount', '>=', $filters['min_amount'])
+            )
+            ->when(
+                isset($filters['max_amount']),
+                fn ($query) => $query->where('amount', '<=', $filters['max_amount'])
+            )
+            ->when(
+                true,
+                function ($query) use ($filters) {
+                    return match ($filters['sort'] ?? 'newest') {
+                        'oldest' => $query->orderBy('transaction_date')->orderBy('id'),
+                        'largest' => $query->orderByDesc('amount')->orderByDesc('transaction_date'),
+                        'smallest' => $query->orderBy('amount')->orderByDesc('transaction_date'),
+                        default => $query->orderByDesc('transaction_date')->orderByDesc('id'),
+                    };
+                }
+            )
             ->paginate($filters['per_page'] ?? 10);
     }
 
@@ -64,7 +94,9 @@ class TransactionService
                 $query->where('user_id', $userId)
             )
             ->with([
+                'wallet',
                 'category',
+                'media',
                 'outgoingTransfer',
                 'incomingTransfer',
             ])
@@ -157,8 +189,14 @@ class TransactionService
                 'transaction_date' => $data['transaction_date'],
             ]);
 
+            if ($transaction->type === 'expense' && $transaction->category_id) {
+                app(\App\Services\Budget\BudgetService::class)->checkAndNotify($userId, (int) $transaction->category_id);
+            }
+
             return $transaction->load([
+                'wallet',
                 'category',
+                'media',
                 'outgoingTransfer',
                 'incomingTransfer',
             ]);
@@ -267,8 +305,14 @@ class TransactionService
 
             $transaction->save();
 
+            if ($transaction->type === 'expense' && $transaction->category_id) {
+                app(\App\Services\Budget\BudgetService::class)->checkAndNotify($userId, (int) $transaction->category_id);
+            }
+
             return $transaction->fresh([
+                'wallet',
                 'category',
+                'media',
                 'outgoingTransfer',
                 'incomingTransfer',
             ]);

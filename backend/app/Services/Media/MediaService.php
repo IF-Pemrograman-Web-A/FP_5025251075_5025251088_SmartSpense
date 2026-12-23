@@ -76,6 +76,52 @@ class MediaService
         }
     }
 
+    public function getById(int $userId, int $mediaId): Media
+    {
+        return Media::query()
+            ->where('user_id', $userId)
+            ->whereKey($mediaId)
+            ->with(['transactions.wallet', 'transactions.category'])
+            ->firstOrFail();
+    }
+
+    public function replace(int $userId, int $mediaId, UploadedFile $file): Media
+    {
+        $media = Media::query()
+            ->where('user_id', $userId)
+            ->whereKey($mediaId)
+            ->firstOrFail();
+
+        $oldPath = $media->file_path;
+        $newPath = $file->store("receipts/{$userId}", 'public');
+
+        try {
+            $media->update([
+                'file_name' => $file->getClientOriginalName(),
+                'file_path' => $newPath,
+                'mime_type' => $file->getClientMimeType(),
+                'file_size' => $file->getSize(),
+            ]);
+
+            if ($oldPath && Storage::disk('public')->exists($oldPath)) {
+                Storage::disk('public')->delete($oldPath);
+            }
+
+            return $media->fresh(['transactions.wallet', 'transactions.category']);
+        } catch (\Throwable $e) {
+            if (Storage::disk('public')->exists($newPath)) {
+                Storage::disk('public')->delete($newPath);
+            }
+            throw $e;
+        }
+    }
+
+    public function getTransaction(int $userId, int $mediaId): ?Transaction
+    {
+        $media = $this->getById($userId, $mediaId);
+        return $media->transactions->first();
+    }
+
     public function delete(int $userId, int $mediaId): void
     {
         $media = Media::query()

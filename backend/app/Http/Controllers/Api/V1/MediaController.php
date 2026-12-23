@@ -21,7 +21,7 @@ class MediaController extends Controller
             'transaction_id' => ['sometimes', 'integer', 'min:1'],
             'wallet_id' => ['sometimes', 'integer'],
             'category_id' => ['sometimes', 'integer'],
-            'type' => ['sometimes', 'in:income,expense'],
+            'type' => ['sometimes', 'in:income,expense,transfer,adjustment'],
             'start_date' => ['sometimes', 'date'],
             'end_date' => ['sometimes', 'date'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
@@ -57,6 +57,52 @@ class MediaController extends Controller
             MediaResource::make($media)->resolve(),
             'Media uploaded successfully',
             201
+        );
+    }
+
+    public function show(Request $request, int $id)
+    {
+        $media = $this->mediaService->getById(
+            (int) $request->user()->id,
+            $id
+        );
+
+        return ApiResponse::success(
+            MediaResource::make($media)->resolve(),
+            'Media retrieved successfully'
+        );
+    }
+
+    public function update(Request $request, int $id)
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ]);
+
+        $media = $this->mediaService->replace(
+            (int) $request->user()->id,
+            $id,
+            $request->file('file')
+        );
+
+        return ApiResponse::success(
+            MediaResource::make($media)->resolve(),
+            'Media replaced successfully'
+        );
+    }
+
+    public function transaction(Request $request, int $id)
+    {
+        $transaction = $this->mediaService->getTransaction(
+            (int) $request->user()->id,
+            $id
+        );
+
+        return ApiResponse::success(
+            $transaction
+                ? \App\Http\Resources\Api\V1\TransactionResource::make($transaction)->resolve()
+                : null,
+            'Media transaction retrieved successfully'
         );
     }
 

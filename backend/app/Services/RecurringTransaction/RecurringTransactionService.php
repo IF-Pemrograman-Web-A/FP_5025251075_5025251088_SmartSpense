@@ -132,6 +132,93 @@ class RecurringTransactionService
         });
     }
 
+    /**
+     * Jalankan transaksi berulang yang jatuh tempo untuk user (atau satu item spesifik).
+     */
+    public function executeDue(int $userId, ?int $recurringId = null, bool $forceOne = false): array
+    {
+        $txService = app(\App\Services\Transaction\TransactionService::class);
+        $query = RecurringTransaction::query()
+            ->where('user_id', $userId)
+            ->when($recurringId !== null, fn ($q) => $q->whereKey($recurringId))
+            ->when(!$forceOne, fn ($q) => $q->where('is_active', true)->whereDate('next_execution_date', '<=', today()));
+
+        $ids = $query->pluck('id');
+        $executed = [];
+        $errors = [];
+
+        foreach ($ids as $id) {
+            try {
+                DB::transaction(function () use ($userId, $id, $forceOne, $txService, &$executed) {
+                    $r = RecurringTransaction::query()
+                        ->where('user_id', $userId)
+                        ->lockForUpdate()
+                        ->findOrFail($id);
+
+                    $ranAny = false;
+                    while ($r->is_active && ($forceOne && !$ranAny || $r->next_execution_date->lte(today()))) {
+                        if (!$forceOne && $r->end_date && $r->next_execution_date->gt($r->end_date)) {
+                            $r->is_active = false;
+                            break;
+                        }
+
+                        $execDate = ($forceOne && $r->next_execution_date->gt(today()))
+                            ? today()->toDateString()
+                            : $r->next_execution_date->toDateString();
+
+                        $tx = $txService->create($r->user_id, [
+                            'wallet_id' => $r->wallet_id,
+                            'category_id' => $r->category_id,
+                            'type' => $r->type,
+                            'amount' => $r->amount,
+                            'description' => $r->description ?: 'Transaksi berulang',
+                            'transaction_date' => $execDate . ' 12:00:00',
+                        ]);
+
+                        $executed[] = [
+                            'recurring_id' => $r->id,
+                            'transaction_id' => $tx->id,
+                            'date' => $execDate,
+                            'amount' => $r->amount,
+                            'type' => $r->type,
+                        ];
+
+                        $d = $r->next_execution_date->copy();
+                        $r->next_execution_date = match ($r->frequency) {
+                            'daily' => $d->addDay(),
+                            'weekly' => $d->addWeek(),
+                            'monthly' => $d->addMonthNoOverflow(),
+                            'yearly' => $d->addYearNoOverflow(),
+                        };
+                        $r->last_executed_at = now();
+
+                        if ($r->end_date && $r->next_execution_date->gt($r->end_date)) {
+                            $r->is_active = false;
+                        }
+
+                        $ranAny = true;
+                        if ($forceOne) {
+                            break;
+                        }
+                    }
+
+                    $r->save();
+                });
+            } catch (\Throwable $e) {
+                $errors[] = [
+                    'recurring_id' => $id,
+                    'message' => $e->getMessage(),
+                ];
+            }
+        }
+
+        return [
+            'executed_count' => count($executed),
+            'executed' => $executed,
+            'errors' => $errors,
+        ];
+    }
+
     private function validateWallet(int $userId, int $walletId): void
     {
         $wallet = Wallet::query()

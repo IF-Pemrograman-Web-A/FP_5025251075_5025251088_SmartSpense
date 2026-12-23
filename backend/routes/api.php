@@ -89,6 +89,8 @@ Route::prefix('v1')->group(function () {
             Route::get('/summary', [DashboardController::class, 'summary']);
             Route::get('/expense-breakdown', [DashboardController::class, 'expenseBreakdown']);
             Route::get('/income-expense', [DashboardController::class, 'incomeExpense']);
+            Route::get('/wallets', [DashboardController::class, 'wallets']);
+            Route::get('/financial-overview', [DashboardController::class, 'financialOverview']);
             Route::get('/recent-transactions', [DashboardController::class, 'recentTransactions']);
         });
 
@@ -106,6 +108,10 @@ Route::prefix('v1')->group(function () {
         Route::prefix('media')->group(function () {
             Route::get('/', [MediaController::class, 'index']);
             Route::post('/', [MediaController::class, 'store']);
+            Route::get('/{id}', [MediaController::class, 'show']);
+            Route::put('/{id}', [MediaController::class, 'update']);
+            Route::post('/{id}', [MediaController::class, 'update']);
+            Route::get('/{id}/transaction', [MediaController::class, 'transaction']);
             Route::delete('/{id}', [MediaController::class, 'destroy']);
         });
 
@@ -118,7 +124,9 @@ Route::prefix('v1')->group(function () {
         Route::prefix('recurring-transactions')->group(function () {
             Route::get('/', [RecurringTransactionController::class, 'index']);
             Route::post('/', [RecurringTransactionController::class, 'store']);
+            Route::post('/run-due', [RecurringTransactionController::class, 'runDue']);
             Route::get('/{id}', [RecurringTransactionController::class, 'show']);
+            Route::post('/{id}/execute', [RecurringTransactionController::class, 'execute']);
             Route::put('/{id}', [RecurringTransactionController::class, 'update']);
             Route::delete('/{id}', [RecurringTransactionController::class, 'destroy']);
             Route::patch('/{id}/toggle', [RecurringTransactionController::class, 'toggle']);

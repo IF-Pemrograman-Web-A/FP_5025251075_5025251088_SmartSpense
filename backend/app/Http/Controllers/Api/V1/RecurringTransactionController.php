@@ -108,4 +108,34 @@ class RecurringTransactionController extends Controller
             'Recurring transaction status updated successfully.'
         );
     }
+
+    public function runDue(Request $request)
+    {
+        $result = $this->service->executeDue((int) $request->user()->id);
+
+        return ApiResponse::success(
+            $result,
+            $result['executed_count'] > 0
+                ? "{$result['executed_count']} transaksi berulang berhasil dijalankan."
+                : 'Tidak ada transaksi berulang yang jatuh tempo.'
+        );
+    }
+
+    public function execute(Request $request, int $id)
+    {
+        $result = $this->service->executeDue((int) $request->user()->id, $id, true);
+
+        if (!empty($result['errors'])) {
+            return ApiResponse::error(
+                $result['errors'][0]['message'] ?? 'Gagal menjalankan transaksi berulang.',
+                422,
+                $result['errors']
+            );
+        }
+
+        return ApiResponse::success(
+            $result,
+            'Transaksi berulang berhasil dijalankan sekarang.'
+        );
+    }
 }

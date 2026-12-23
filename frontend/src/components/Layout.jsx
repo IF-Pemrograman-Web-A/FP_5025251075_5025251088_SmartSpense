@@ -12,8 +12,11 @@ import {
   WifiOff,
   Settings as SettingsIcon,
   ChartColumn,
+  PiggyBank,
+  Repeat,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import api from "../services/api";
 
 const navItems = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -22,8 +25,8 @@ const navItems = [
   { to: "/categories", label: "Kategori", icon: Tags },
   { to: "/media", label: "Media", icon: Image },
   { to: "/statistics", label: "Statistik", icon: ChartColumn },
-  { to: "/budgets", label: "Budget", icon: Wallet },
-  { to: "/recurring", label: "Berulang", icon: Receipt },
+  { to: "/budgets", label: "Budget", icon: PiggyBank },
+  { to: "/recurring", label: "Berulang", icon: Repeat },
   { to: "/settings", label: "Setelan", icon: SettingsIcon },
 ];
 
@@ -33,6 +36,27 @@ export default function Layout() {
     () => localStorage.getItem("theme") === "dark",
   );
   const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    const fetchUnread = () => {
+      if (!user) return;
+      api
+        .get("/notifications", { params: { is_read: 0, per_page: 1 } })
+        .then((r) => {
+          const total =
+            r.data?.data?.pagination?.total ??
+            r.data?.data?.unread_count ??
+            (Array.isArray(r.data?.data?.items) ? r.data.data.items.length : 0);
+          setUnreadCount(Number(total) || 0);
+        })
+        .catch(() => {});
+    };
+    fetchUnread();
+    window.addEventListener("notifications-updated", fetchUnread);
+    return () =>
+      window.removeEventListener("notifications-updated", fetchUnread);
+  }, [user]);
 
   useEffect(() => {
     const onTheme = (e) => setDark(e.detail);
@@ -96,7 +120,12 @@ export default function Layout() {
             }
           >
             <SettingsIcon className="w-4 h-4" aria-hidden="true" />
-            Setelan
+            <span className="flex-1">Setelan</span>
+            {unreadCount > 0 && (
+              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-red-600 text-white font-semibold">
+                {unreadCount > 99 ? "99+" : unreadCount}
+              </span>
+            )}
           </NavLink>
           <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
             {user?.email}
