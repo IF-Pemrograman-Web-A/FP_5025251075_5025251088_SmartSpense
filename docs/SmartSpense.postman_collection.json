@@ -1,1235 +1,263 @@
 {
- "info": {
-  "name": "SmartSpense API",
-  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
- },
- "auth": {
-  "type": "bearer",
-  "bearer": [
-   {
-    "key": "token",
-    "value": "{{token}}"
-   }
+  "info": {
+    "name": "SmartSpense API",
+    "schema": "https://getpostman.com"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET api/v1/health",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": ["{{base_url}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "POST api/v1/register",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "const t = json.data?.token || json.token;",
+              "if (t) pm.collectionVariables.set('token', t);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Tes\",\n  \"email\": \"tes@example.test\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{base_url}}/register",
+          "host": ["{{base_url}}"],
+          "path": ["register"]
+        }
+      }
+    },
+    {
+      "name": "POST api/v1/login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "const t = json.data?.token || json.token;",
+              "if (t) pm.collectionVariables.set('token', t);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"demo@smartspense.test\",\n  \"password\": \"password123\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{base_url}}/login",
+          "host": ["{{base_url}}"],
+          "path": ["login"]
+        }
+      }
+    },
+    {
+      "name": "POST api/v1/logout",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{base_url}}/logout",
+          "host": ["{{base_url}}"],
+          "path": ["logout"]
+        }
+      }
+    },
+    {
+      "name": "GET api/v1/user",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{base_url}}/user",
+          "host": ["{{base_url}}"],
+          "path": ["user"]
+        }
+      }
+    },
+    {
+      "name": "GET api/v1/wallets",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{base_url}}/wallets",
+          "host": ["{{base_url}}"],
+          "path": ["wallets"]
+        }
+      }
+    },
+    {
+      "name": "POST api/v1/wallets",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Dompet Baru\",\n  \"type\": \"cash\",\n  \"initial_balance\": 100000\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{base_url}}/wallets",
+          "host": ["{{base_url}}"],
+          "path": ["wallets"]
+        }
+      }
+    },
+    {
+      "name": "GET api/v1/categories",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{base_url}}/categories",
+          "host": ["{{base_url}}"],
+          "path": ["categories"]
+        }
+      }
+    },
+    {
+      "name": "POST api/v1/categories",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Jajan\",\n  \"type\": \"expense\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{base_url}}/categories",
+          "host": ["{{base_url}}"],
+          "path": ["categories"]
+        }
+      }
+    },
+    {
+      "name": "GET api/v1/budgets",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{base_url}}/budgets",
+          "host": ["{{base_url}}"],
+          "path": ["budgets"]
+        }
+      }
+    },
+    {
+      "name": "POST api/v1/budgets",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category_id\": 6,\n  \"name\": \"Makan\",\n  \"amount\": 500000,\n  \"period\": \"monthly\",\n  \"start_date\": \"2026-12-22\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{base_url}}/budgets",
+          "host": ["{{base_url}}"],
+          "path": ["budgets"]
+        }
+      }
+    },
+    {
+      "name": "GET api/v1/transactions",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{base_url}}/transactions",
+          "host": ["{{base_url}}"],
+          "path": ["transactions"]
+        }
+      }
+    },
+    {
+      "name": "POST api/v1/transactions",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"wallet_id\": 1,\n  \"category_id\": 6,\n  \"type\": \"expense\",\n  \"amount\": 10000,\n  \"transaction_date\": \"2026-12-22\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{base_url}}/transactions",
+          "host": ["{{base_url}}"],
+          "path": ["transactions"]
+        }
+      }
+    }
   ]
- },
- "variable": [
-  {
-   "key": "base_url",
-   "value": "http://localhost:8000/api/v1"
-  },
-  {
-   "key": "token",
-   "value": ""
-  }
- ],
- "item": [
-  {
-   "name": "GET api/v1/budgets",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/budgets"
-   }
-  },
-  {
-   "name": "POST api/v1/budgets",
-   "request": {
-    "method": "POST",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/budgets",
-    "body": {
-     "mode": "raw",
-     "raw": "{\n \"category_id\": 6,\n \"name\": \"Makan\",\n \"amount\": 500000,\n \"period\": \"monthly\",\n \"start_date\": \"2026-12-22\"\n}"
-    }
-   }
-  },
-  {
-   "name": "GET api/v1/budgets/summary",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/budgets/summary"
-   }
-  },
-  {
-   "name": "GET api/v1/budgets/{id}",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/budgets/1"
-   }
-  },
-  {
-   "name": "PUT api/v1/budgets/{id}",
-   "request": {
-    "method": "PUT",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/budgets/1"
-   }
-  },
-  {
-   "name": "DELETE api/v1/budgets/{id}",
-   "request": {
-    "method": "DELETE",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/budgets/1"
-   }
-  },
-  {
-   "name": "GET api/v1/budgets/{id}/progress",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/budgets/1/progress"
-   }
-  },
-  {
-   "name": "GET api/v1/categories",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/categories"
-   }
-  },
-  {
-   "name": "POST api/v1/categories",
-   "request": {
-    "method": "POST",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/categories",
-    "body": {
-     "mode": "raw",
-     "raw": "{\n \"name\": \"Jajan\",\n \"type\": \"expense\"\n}"
-    }
-   }
-  },
-  {
-   "name": "GET api/v1/categories/{id}",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/categories/1"
-   }
-  },
-  {
-   "name": "PUT api/v1/categories/{id}",
-   "request": {
-    "method": "PUT",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/categories/1"
-   }
-  },
-  {
-   "name": "DELETE api/v1/categories/{id}",
-   "request": {
-    "method": "DELETE",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/categories/1"
-   }
-  },
-  {
-   "name": "GET api/v1/dashboard/expense-breakdown",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/dashboard/expense-breakdown"
-   }
-  },
-  {
-   "name": "GET api/v1/dashboard/income-expense",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/dashboard/income-expense"
-   }
-  },
-  {
-   "name": "GET api/v1/dashboard/recent-transactions",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/dashboard/recent-transactions"
-   }
-  },
-  {
-   "name": "GET api/v1/dashboard/summary",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/dashboard/summary"
-   }
-  },
-  {
-   "name": "POST api/v1/forgot-password",
-   "request": {
-    "method": "POST",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/forgot-password"
-   }
-  },
-  {
-   "name": "GET api/v1/health",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/health"
-   }
-  },
-  {
-   "name": "POST api/v1/login",
-   "request": {
-    "method": "POST",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/login",
-    "body": {
-     "mode": "raw",
-     "raw": "{\n \"email\": \"demo@smartspense.test\",\n \"password\": \"password123\"\n}"
-    }
-   },
-   "event": [
-    {
-     "listen": "test",
-     "script": {
-      "exec": [
-       "const t = pm.response.json().data?.token; if (t) pm.collectionVariables.set('token', t);"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "name": "POST api/v1/logout",
-   "request": {
-    "method": "POST",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/logout"
-   }
-  },
-  {
-   "name": "GET api/v1/media",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/media"
-   }
-  },
-  {
-   "name": "POST api/v1/media",
-   "request": {
-    "method": "POST",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/media"
-   }
-  },
-  {
-   "name": "DELETE api/v1/media/{id}",
-   "request": {
-    "method": "DELETE",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/media/1"
-   }
-  },
-  {
-   "name": "GET api/v1/notifications",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/notifications"
-   }
-  },
-  {
-   "name": "PATCH api/v1/notifications/read-all",
-   "request": {
-    "method": "PATCH",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/notifications/read-all"
-   }
-  },
-  {
-   "name": "GET api/v1/notifications/{id}",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/notifications/1"
-   }
-  },
-  {
-   "name": "DELETE api/v1/notifications/{id}",
-   "request": {
-    "method": "DELETE",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/notifications/1"
-   }
-  },
-  {
-   "name": "PATCH api/v1/notifications/{id}/read",
-   "request": {
-    "method": "PATCH",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/notifications/1/read"
-   }
-  },
-  {
-   "name": "GET api/v1/recurring-transactions",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/recurring-transactions"
-   }
-  },
-  {
-   "name": "POST api/v1/recurring-transactions",
-   "request": {
-    "method": "POST",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/recurring-transactions",
-    "body": {
-     "mode": "raw",
-     "raw": "{\n \"wallet_id\": 1,\n \"category_id\": 6,\n \"type\": \"expense\",\n \"amount\": 1000,\n \"frequency\": \"monthly\",\n \"start_date\": \"2026-12-22\"\n}"
-    }
-   }
-  },
-  {
-   "name": "GET api/v1/recurring-transactions/{id}",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/recurring-transactions/1"
-   }
-  },
-  {
-   "name": "PUT api/v1/recurring-transactions/{id}",
-   "request": {
-    "method": "PUT",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/recurring-transactions/1"
-   }
-  },
-  {
-   "name": "DELETE api/v1/recurring-transactions/{id}",
-   "request": {
-    "method": "DELETE",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/recurring-transactions/1"
-   }
-  },
-  {
-   "name": "PATCH api/v1/recurring-transactions/{id}/toggle",
-   "request": {
-    "method": "PATCH",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/recurring-transactions/1/toggle"
-   }
-  },
-  {
-   "name": "POST api/v1/register",
-   "request": {
-    "method": "POST",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/register",
-    "body": {
-     "mode": "raw",
-     "raw": "{\n \"name\": \"Tes\",\n \"email\": \"tes@example.test\",\n \"password\": \"password123\",\n \"password_confirmation\": \"password123\"\n}"
-    }
-   },
-   "event": [
-    {
-     "listen": "test",
-     "script": {
-      "exec": [
-       "const t = pm.response.json().data?.token; if (t) pm.collectionVariables.set('token', t);"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "name": "POST api/v1/reset-password",
-   "request": {
-    "method": "POST",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/reset-password"
-   }
-  },
-  {
-   "name": "GET api/v1/settings",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/settings"
-   }
-  },
-  {
-   "name": "PUT api/v1/settings",
-   "request": {
-    "method": "PUT",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/settings"
-   }
-  },
-  {
-   "name": "POST api/v1/settings/reset",
-   "request": {
-    "method": "POST",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/settings/reset"
-   }
-  },
-  {
-   "name": "GET api/v1/statistics/balance-trend",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/statistics/balance-trend"
-   }
-  },
-  {
-   "name": "GET api/v1/statistics/cash-flow",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/statistics/cash-flow"
-   }
-  },
-  {
-   "name": "GET api/v1/statistics/category-breakdown",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/statistics/category-breakdown"
-   }
-  },
-  {
-   "name": "GET api/v1/statistics/compare",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/statistics/compare"
-   }
-  },
-  {
-   "name": "GET api/v1/statistics/income",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/statistics/income"
-   }
-  },
-  {
-   "name": "GET api/v1/statistics/monthly",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/statistics/monthly"
-   }
-  },
-  {
-   "name": "GET api/v1/statistics/spending",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/statistics/spending"
-   }
-  },
-  {
-   "name": "GET api/v1/statistics/yearly",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/statistics/yearly"
-   }
-  },
-  {
-   "name": "GET api/v1/transactions",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/transactions"
-   }
-  },
-  {
-   "name": "POST api/v1/transactions",
-   "request": {
-    "method": "POST",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/transactions",
-    "body": {
-     "mode": "raw",
-     "raw": "{\n \"wallet_id\": 1,\n \"category_id\": 6,\n \"type\": \"expense\",\n \"amount\": 10000,\n \"transaction_date\": \"2026-12-22\"\n}"
-    }
-   }
-  },
-  {
-   "name": "GET api/v1/transactions/{id}",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/transactions/1"
-   }
-  },
-  {
-   "name": "PUT api/v1/transactions/{id}",
-   "request": {
-    "method": "PUT",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/transactions/1"
-   }
-  },
-  {
-   "name": "DELETE api/v1/transactions/{id}",
-   "request": {
-    "method": "DELETE",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/transactions/1"
-   }
-  },
-  {
-   "name": "GET api/v1/transfers",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/transfers"
-   }
-  },
-  {
-   "name": "POST api/v1/transfers",
-   "request": {
-    "method": "POST",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/transfers",
-    "body": {
-     "mode": "raw",
-     "raw": "{\n \"source_wallet_id\": 1,\n \"destination_wallet_id\": 2,\n \"amount\": 1000,\n \"transfer_date\": \"2026-12-22\"\n}"
-    }
-   }
-  },
-  {
-   "name": "GET api/v1/transfers/{id}",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/transfers/1"
-   }
-  },
-  {
-   "name": "PUT api/v1/transfers/{id}",
-   "request": {
-    "method": "PUT",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/transfers/1"
-   }
-  },
-  {
-   "name": "DELETE api/v1/transfers/{id}",
-   "request": {
-    "method": "DELETE",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/transfers/1"
-   }
-  },
-  {
-   "name": "GET api/v1/user",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/user"
-   }
-  },
-  {
-   "name": "DELETE api/v1/user",
-   "request": {
-    "method": "DELETE",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/user"
-   }
-  },
-  {
-   "name": "PUT api/v1/user/password",
-   "request": {
-    "method": "PUT",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/user/password"
-   }
-  },
-  {
-   "name": "PUT api/v1/user/profile",
-   "request": {
-    "method": "PUT",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/user/profile"
-   }
-  },
-  {
-   "name": "GET api/v1/wallets",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/wallets"
-   }
-  },
-  {
-   "name": "POST api/v1/wallets",
-   "request": {
-    "method": "POST",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/wallets",
-    "body": {
-     "mode": "raw",
-     "raw": "{\n \"name\": \"Dompet Baru\",\n \"type\": \"cash\",\n \"initial_balance\": 100000\n}"
-    }
-   }
-  },
-  {
-   "name": "GET api/v1/wallets/{id}",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/wallets/1"
-   }
-  },
-  {
-   "name": "PUT api/v1/wallets/{id}",
-   "request": {
-    "method": "PUT",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/wallets/1"
-   }
-  },
-  {
-   "name": "DELETE api/v1/wallets/{id}",
-   "request": {
-    "method": "DELETE",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/wallets/1"
-   }
-  },
-  {
-   "name": "GET api/v1/wallets/{id}/balance-history",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/wallets/1/balance-history"
-   }
-  },
-  {
-   "name": "GET api/v1/wallets/{id}/transactions",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/wallets/1/transactions"
-   }
-  }
- ]
 }
